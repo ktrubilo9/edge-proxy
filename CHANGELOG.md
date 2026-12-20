@@ -7,6 +7,13 @@ change configuration formats and behavior; such changes are listed under
 
 ## [0.2.0] - Unreleased
 
+### Upgrading from 0.1.1
+
+- Path routes other than `/` that end with a trailing slash (such as `/api/`)
+  and duplicate path routes on the same virtual host are now rejected by
+  configuration validation instead of being silently ignored at request time.
+  Remove trailing slashes and duplicates before upgrading.
+
 ### Added
 
 - Trials: test other backends on a share of real clients, then keep or stop

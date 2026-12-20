@@ -945,6 +945,7 @@ components:
           type: string
           minLength: 1
           pattern: "^/"
+          description: Routes other than `/` must not end with a trailing slash, and route paths must be unique within a virtual host.
           example: /api
         backend_ids:
           type: array

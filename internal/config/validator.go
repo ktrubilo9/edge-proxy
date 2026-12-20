@@ -161,6 +161,7 @@ func ValidateConfig(cfg *FullConfig) error {
 			}
 		}
 
+		seenRoutes := make(map[string]struct{}, len(vhost.PathRoutes))
 		for _, route := range vhost.PathRoutes {
 			if route.Path == "" {
 				return fmt.Errorf("path route path cannot be empty for virtual host %s", vhost.Domain)
@@ -168,6 +169,17 @@ func ValidateConfig(cfg *FullConfig) error {
 			if !strings.HasPrefix(route.Path, "/") {
 				return fmt.Errorf("path route %s on virtual host %s must start with /", route.Path, vhost.Domain)
 			}
+			if len(route.Path) > 1 && strings.HasSuffix(route.Path, "/") {
+				suggested := strings.TrimRight(route.Path, "/")
+				if suggested == "" {
+					suggested = "/"
+				}
+				return fmt.Errorf("path route %s on virtual host %s must not end with / (use %s)", route.Path, vhost.Domain, suggested)
+			}
+			if _, exists := seenRoutes[route.Path]; exists {
+				return fmt.Errorf("duplicate path route %s on virtual host %s", route.Path, vhost.Domain)
+			}
+			seenRoutes[route.Path] = struct{}{}
 			if len(route.BackendIDs) == 0 && len(vhost.BackendIDs) == 0 {
 				return fmt.Errorf("path route %s on virtual host %s must define backend_ids when the virtual host has no default backends", route.Path, vhost.Domain)
 			}

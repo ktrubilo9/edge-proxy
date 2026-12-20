@@ -191,7 +191,9 @@ Virtual hosts match the `Host` header without regard to letter case, the port or
 final dot. Domains that differ only in these ways count as duplicates.
 
 Path routes are matched as exact paths or slash-delimited subtrees. For example,
-`/api` matches `/api` and `/api/users`, but not `/apix`. When multiple routes
+`/api` matches `/api` and `/api/users`, but not `/apix`. Routes other than `/`
+must not end with a trailing slash, and duplicate route paths on the same
+virtual host are rejected. When multiple routes
 match, the longest route wins. `strip_prefix` is applied only after a route has
 matched.
 
