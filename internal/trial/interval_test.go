@@ -28,7 +28,12 @@ func (s simulation) alarms(t *testing.T, runs int, seed uint64) float64 {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for side, clients := range map[Side]int{Trial: s.trialClients, Current: s.currentClients} {
+		// A map would change the order, and with it the result, on every run.
+		for _, side := range []Side{Trial, Current} {
+			clients := s.currentClients
+			if side == Trial {
+				clients = s.trialClients
+			}
 			for range clients {
 				client := Assignment{Side: side, client: random.Uint64()}
 				rate := s.errorRate(random, side)
