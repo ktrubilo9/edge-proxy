@@ -23,6 +23,8 @@ change configuration formats and behavior; such changes are listed under
 - A trial ends by itself if its error rate is clearly more than 5 percentage points
   above that of the current backends. `max_error_increase` changes the limit.
 - `GET /api/decisions` shows the trial and side of a request.
+- Rate limiting: a `429` response now carries a `Retry-After` header with the
+  whole number of seconds, at least 1, until the next request will be allowed.
 
 ## [0.1.1] - 2026-12-14
 

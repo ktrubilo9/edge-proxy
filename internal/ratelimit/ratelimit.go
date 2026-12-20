@@ -1,6 +1,7 @@
 package ratelimit
 
 import (
+	"math"
 	"sync"
 	"time"
 )
@@ -89,6 +90,15 @@ func (rl *RateLimiter) getBucket(ip string) *TokenBucket {
 }
 
 func (rl *RateLimiter) Allow(ip string) bool {
+	allowed, _ := rl.AllowWithRetryAfter(ip)
+	return allowed
+}
+
+// AllowWithRetryAfter decides like Allow. When the request is blocked, it also
+// returns how long the client must wait until a request will be allowed again,
+// rounded up to whole seconds and at least one second. The wait comes from the
+// same look at the bucket as the decision.
+func (rl *RateLimiter) AllowWithRetryAfter(ip string) (bool, time.Duration) {
 	b := rl.getBucket(ip)
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -106,7 +116,13 @@ func (rl *RateLimiter) Allow(ip string) bool {
 
 	if b.tokens >= 1 {
 		b.tokens -= 1
-		return true
+		return true, 0
 	}
-	return false
+	// Round up so that a client which waits this long is not blocked again.
+	// The small tolerance keeps floating-point noise from adding a whole second.
+	seconds := math.Ceil((1-b.tokens)/b.rate - 1e-9)
+	if seconds < 1 {
+		seconds = 1
+	}
+	return false, time.Duration(seconds) * time.Second
 }

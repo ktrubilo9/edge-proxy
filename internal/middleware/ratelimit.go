@@ -93,11 +93,12 @@ func (rl *RateLimitMiddleware) Middleware(next http.Handler) http.Handler {
 		// Key by the configured domain so that variants of the Host header share
 		// one limiter.
 		limiter := rl.limiterFor(snapshot, config.NormalizeHost(vhost.Domain), settings)
-		if !limiter.Allow(rl.clientIPs.Resolve(r)) {
+		if allowed, retryAfter := limiter.AllowWithRetryAfter(rl.clientIPs.Resolve(r)); !allowed {
 			rl.state.Metrics.RecordRateLimitBlock()
 			w.Header().Set("X-RateLimit-Limit", strconv.Itoa(int(settings.RatePerIP)))
 			w.Header().Set("X-RateLimit-Window", strconv.Itoa(int(settings.WindowSec)))
 			w.Header().Set("X-RateLimit-Blocked", "true")
+			w.Header().Set("Retry-After", strconv.Itoa(int(retryAfter/time.Second)))
 			http.Error(w, "Too many requests", http.StatusTooManyRequests)
 			return
 		}
