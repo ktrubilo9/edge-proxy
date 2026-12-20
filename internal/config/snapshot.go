@@ -2,6 +2,7 @@ package config
 
 import (
 	"net"
+	"net/netip"
 	"strings"
 )
 
@@ -14,14 +15,31 @@ type Snapshot struct {
 
 // NormalizeHost reduces a Host header or a configured domain to the form used
 // for matching: lowercase, without a port, without the brackets of an IPv6
-// address and without the final dot of a fully qualified name.
+// address and without the final dots of a fully qualified name.
+//
+// A valid host has at most one port and one pair of brackets, so each is
+// removed at most once and all trailing dots are removed in one step. This
+// keeps the work linear in the length of the input, which matters because the
+// client controls the Host header. If what remains is still not a plain host
+// name or IP address (for example "[[::1]]" or "[a:b]:80"), the input is
+// returned unchanged apart from lowercasing, which keeps the result stable.
 func NormalizeHost(host string) string {
-	if name, _, err := net.SplitHostPort(host); err == nil {
-		host = name
-	} else if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
-		host = host[1 : len(host)-1]
+	rest := host
+	if name, _, err := net.SplitHostPort(rest); err == nil {
+		rest = name
+	} else if strings.HasPrefix(rest, "[") && strings.HasSuffix(rest, "]") {
+		rest = rest[1 : len(rest)-1]
 	}
-	return strings.ToLower(strings.TrimSuffix(host, "."))
+	rest = strings.TrimRight(rest, ".")
+	if strings.ContainsAny(rest, "[]") {
+		return strings.ToLower(host)
+	}
+	if strings.Contains(rest, ":") {
+		if _, err := netip.ParseAddr(rest); err != nil {
+			return strings.ToLower(host)
+		}
+	}
+	return strings.ToLower(rest)
 }
 
 // VirtualHostForHost finds the virtual host serving a Host header. Routing and

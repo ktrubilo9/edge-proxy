@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestValidateConfigRejectsEquivalentDomains(t *testing.T) {
@@ -79,5 +80,41 @@ func TestVirtualHostChangesAcceptEquivalentDomainsAndKeepTheOriginal(t *testing.
 	}
 	if err := service.RemoveVirtualHost("APP.local"); err != nil {
 		t.Errorf("remove: %v", err)
+	}
+}
+
+func TestNormalizeHostIdempotentEdgeCases(t *testing.T) {
+	tests := map[string]string{
+		"a.example..":        "a.example",
+		"a.example...":       "a.example",
+		"[[::1]]":            "[[::1]]",
+		"[a.example.]:8080":  "a.example",
+		"[a.example..]:8080": "a.example",
+		"[a:b]:80":           "[a:b]:80",
+		"...":                "",
+	}
+	for host, want := range tests {
+		once := NormalizeHost(host)
+		if once != want {
+			t.Errorf("NormalizeHost(%q) = %q, want %q", host, once, want)
+		}
+		if twice := NormalizeHost(once); twice != once {
+			t.Errorf("NormalizeHost(%q) not idempotent: once=%q twice=%q", host, once, twice)
+		}
+	}
+}
+
+// A client controls the length of the Host header, so normalizing a very long
+// malformed value must stay fast. Removing one pair of brackets per pass took
+// about a minute for this input.
+func TestNormalizeHostLongBracketedInput(t *testing.T) {
+	host := strings.Repeat("[", 400000) + strings.Repeat("]", 400000)
+	start := time.Now()
+	got := NormalizeHost(host)
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Errorf("NormalizeHost on %d bytes took %v, want well under a second", len(host), elapsed)
+	}
+	if got != host {
+		t.Errorf("NormalizeHost on long bracketed input changed it")
 	}
 }
