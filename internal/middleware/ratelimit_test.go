@@ -104,3 +104,41 @@ func TestRateLimitSurvivesUnrelatedChangesAndDropsRemovedHosts(t *testing.T) {
 		t.Errorf("limiters = %v, want only new.local", limits.limiters)
 	}
 }
+
+func TestRateLimitedResponseTellsClientWhenToRetry(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	data := `{
+		"backends": [{"id": "b", "url": "http://backend", "weight": 1, "enabled": true}],
+		"security": {"policies": [
+			{"id": "strict", "rate_limiting": {"enabled": true, "rate_per_ip": 1, "burst": 1, "window_sec": 60}}
+		]},
+		"virtual_hosts": [{"domain": "app.local", "backend_ids": ["b"], "security_policy_id": "strict"}]
+	}`
+	if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+		t.Fatalf("write config: %v", err)
+	}
+	rt, err := runtime.NewRuntime(path)
+	if err != nil {
+		t.Fatalf("create runtime: %v", err)
+	}
+	handler := NewRateLimitMiddleware(rt, nil).Middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+
+	send := func() *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.Host = "app.local"
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec
+	}
+
+	if rec := send(); rec.Code != http.StatusOK || rec.Header().Get("Retry-After") != "" {
+		t.Fatalf("first request: status %d, Retry-After %q; want 200 without Retry-After", rec.Code, rec.Header().Get("Retry-After"))
+	}
+	rec := send()
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("second request: status %d, want 429", rec.Code)
+	}
+	if got := rec.Header().Get("Retry-After"); got != "60" {
+		t.Errorf("Retry-After = %q, want %q for 1 request per 60 seconds", got, "60")
+	}
+}

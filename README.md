@@ -165,6 +165,10 @@ immediate requests and then one per second.
 Policy changes apply to the next request and start clients with a full burst.
 Changes to other parts of the configuration do not reset their limits.
 
+A blocked request gets `429 Too Many Requests` with a `Retry-After` header. It
+gives the whole number of seconds, at least 1, until the next request will be
+allowed, rounded up so that a client which waits that long is allowed.
+
 ### Backend health
 
 When active health checking is enabled, every configured backend is checked
