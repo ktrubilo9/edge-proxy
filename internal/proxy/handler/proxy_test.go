@@ -454,7 +454,7 @@ func TestProxyHandlerFiltersHopByHopResponseHeaders(t *testing.T) {
 		t.Fatalf("body = %q, want created", body)
 	}
 	resp := rec.Result()
-	defer resp.Body.Close()
+	t.Cleanup(func() { _ = resp.Body.Close() })
 	if got := resp.Trailer.Get("X-Response-Trailer"); got != "checksum" {
 		t.Errorf("X-Response-Trailer = %q, want checksum", got)
 	}

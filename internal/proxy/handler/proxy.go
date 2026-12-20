@@ -225,6 +225,11 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 			}
 		}
 		announced := blocked.announceTrailers(w.Header(), resp.Trailer)
+		if len(announced) > 0 && r.Method != http.MethodHead {
+			// HTTP/1.1 needs chunked framing for trailers. HEAD has no body
+			// and its Content-Length describes the corresponding GET.
+			w.Header().Del("Content-Length")
+		}
 		w.WriteHeader(resp.StatusCode)
 
 		responseSize, readErr, writeErr := copyResponse(w, resp)

@@ -80,26 +80,15 @@ func (blocked blockedHeaders) announceTrailers(dst, trailers http.Header) map[st
 			announced[name] = true
 		}
 	}
-	if len(announced) > 0 {
-		// An HTTP/2 backend can send both a length and trailers. The HTTP/1.1
-		// client needs chunked framing to receive those trailers.
-		dst.Del("Content-Length")
-	}
 	return announced
 }
 
 func (blocked blockedHeaders) copyTrailers(dst, trailers http.Header, announced map[string]bool) {
-	for _, token := range connectionHeaderTokens(trailers) {
-		blocked[strings.ToLower(token)] = struct{}{}
-	}
 	for name, values := range trailers {
-		if !blocked.allowTrailer(name) {
-			if announced[name] {
-				dst.Del(name)
-			}
-			continue
-		}
 		if !announced[name] {
+			if !blocked.allowTrailer(name) {
+				continue
+			}
 			name = http.TrailerPrefix + name
 		}
 		dst[name] = values

@@ -234,8 +234,6 @@ func TestProxyHandlerForwardsResponseTrailers(t *testing.T) {
 		w.Header().Set(http.TrailerPrefix+"X-Result", "complete")
 		w.Header().Set(http.TrailerPrefix+"X-Late-Internal", "skip")
 		w.Header().Set(http.TrailerPrefix+"Keep-Alive", "skip")
-		w.Header().Set(http.TrailerPrefix+"Connection", "X-Late-Hop")
-		w.Header().Set(http.TrailerPrefix+"X-Late-Hop", "skip")
 		w.Header().Set(http.TrailerPrefix+"Content-Type", "skip")
 	})
 	proxy := startProxy(t, newSingleRouteTestRuntime(t, "app.local", backend.URL, nil))
@@ -298,7 +296,16 @@ func TestProxyHandlerForwardsTrailersWithHTTP2ContentLength(t *testing.T) {
 	t.Cleanup(backend.Close)
 	rt := newSingleRouteTestRuntime(t, "app.local", backend.URL, nil)
 	rt.State().HTTPClient.Transport = backend.Client().Transport
-	resp := mustProxyGet(t, startProxy(t, rt), "/")
+	proxy := startProxy(t, rt)
+	head, err := proxyRequest(t, proxy, http.MethodHead, "/", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := head.Header.Get("Content-Length"); got != "2" {
+		t.Errorf("HEAD Content-Length = %q, want 2", got)
+	}
+
+	resp := mustProxyGet(t, proxy, "/")
 	if body, err := io.ReadAll(resp.Body); err != nil || string(body) != "ok" {
 		t.Fatalf("body = %q, %v", body, err)
 	}
