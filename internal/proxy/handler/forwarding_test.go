@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -221,6 +222,98 @@ func TestProxyHandlerAllowsBodyLongerThanResponseTimeout(t *testing.T) {
 	}
 }
 
+func TestProxyHandlerForwardsResponseTrailers(t *testing.T) {
+	backend := startBackend(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Connection", "X-Internal, X-Late-Internal")
+		w.Header().Set("Trailer", "X-Checksum, X-Internal, X-Request-ID")
+		_, _ = io.WriteString(w, "payload")
+		w.Header().Add("X-Checksum", "one")
+		w.Header().Add("X-Checksum", "two")
+		w.Header().Set("X-Internal", "skip")
+		w.Header().Set("X-Request-ID", "skip")
+		w.Header().Set(http.TrailerPrefix+"X-Result", "complete")
+		w.Header().Set(http.TrailerPrefix+"X-Late-Internal", "skip")
+		w.Header().Set(http.TrailerPrefix+"Keep-Alive", "skip")
+		w.Header().Set(http.TrailerPrefix+"Content-Type", "skip")
+	})
+	proxy := startProxy(t, newSingleRouteTestRuntime(t, "app.local", backend.URL, nil))
+	resp := mustProxyGet(t, proxy, "/")
+	if _, ok := resp.Trailer["X-Checksum"]; !ok || len(resp.Trailer) != 1 {
+		t.Errorf("announced trailers = %v, want only X-Checksum", resp.Trailer)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil || string(body) != "payload" {
+		t.Fatalf("body = %q, %v", body, err)
+	}
+	want := http.Header{"X-Checksum": {"one", "two"}, "X-Result": {"complete"}}
+	if !reflect.DeepEqual(resp.Trailer, want) {
+		t.Errorf("trailers = %v, want %v", resp.Trailer, want)
+	}
+}
+
+func TestProxyHandlerForwardsUnannouncedTrailers(t *testing.T) {
+	backend := startBackend(t, func(w http.ResponseWriter, _ *http.Request) {
+		_ = http.NewResponseController(w).Flush()
+		w.Header().Set(http.TrailerPrefix+"X-Result", "empty")
+	})
+	proxy := startProxy(t, newSingleRouteTestRuntime(t, "app.local", backend.URL, nil))
+	resp := mustProxyGet(t, proxy, "/")
+	if body, err := io.ReadAll(resp.Body); err != nil || len(body) != 0 {
+		t.Fatalf("body = %q, %v", body, err)
+	}
+	if got := resp.Trailer.Get("X-Result"); got != "empty" {
+		t.Errorf("X-Result = %q, want empty", got)
+	}
+}
+
+func TestProxyHandlerPreservesFixedLengthResponse(t *testing.T) {
+	backend := startBackend(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", "2")
+		_, _ = io.WriteString(w, "ok")
+	})
+	proxy := startProxy(t, newSingleRouteTestRuntime(t, "app.local", backend.URL, nil))
+	resp := mustProxyGet(t, proxy, "/")
+	if body, err := io.ReadAll(resp.Body); err != nil || string(body) != "ok" {
+		t.Fatalf("body = %q, %v", body, err)
+	}
+	if resp.ContentLength != 2 || len(resp.Trailer) != 0 {
+		t.Errorf("content length = %d, trailers = %v", resp.ContentLength, resp.Trailer)
+	}
+}
+
+func TestProxyHandlerForwardsTrailersWithHTTP2ContentLength(t *testing.T) {
+	backend := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.ProtoMajor != 2 {
+			t.Errorf("backend protocol = %s, want HTTP/2", r.Proto)
+		}
+		w.Header().Set("Content-Length", "2")
+		w.Header().Set("Trailer", "X-Result")
+		_, _ = io.WriteString(w, "ok")
+		w.Header().Set("X-Result", "done")
+	}))
+	backend.EnableHTTP2 = true
+	backend.StartTLS()
+	t.Cleanup(backend.Close)
+	rt := newSingleRouteTestRuntime(t, "app.local", backend.URL, nil)
+	rt.State().HTTPClient.Transport = backend.Client().Transport
+	proxy := startProxy(t, rt)
+	head, err := proxyRequest(t, proxy, http.MethodHead, "/", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := head.Header.Get("Content-Length"); got != "2" {
+		t.Errorf("HEAD Content-Length = %q, want 2", got)
+	}
+
+	resp := mustProxyGet(t, proxy, "/")
+	if body, err := io.ReadAll(resp.Body); err != nil || string(body) != "ok" {
+		t.Fatalf("body = %q, %v", body, err)
+	}
+	if got := resp.Trailer.Get("X-Result"); got != "done" {
+		t.Errorf("X-Result = %q, want done", got)
+	}
+}
+
 func TestProxyHandlerDoesNotPassTruncatedBodyOffAsComplete(t *testing.T) {
 	tests := map[string]http.HandlerFunc{
 		"backend stalls": func(w http.ResponseWriter, r *http.Request) {
@@ -229,6 +322,12 @@ func TestProxyHandlerDoesNotPassTruncatedBodyOffAsComplete(t *testing.T) {
 			<-r.Context().Done()
 		},
 		"backend drops connection": func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = io.WriteString(w, "partial")
+			_ = http.NewResponseController(w).Flush()
+			panic(http.ErrAbortHandler)
+		},
+		"backend drops connection before trailers": func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Trailer", "X-Result")
 			_, _ = io.WriteString(w, "partial")
 			_ = http.NewResponseController(w).Flush()
 			panic(http.ErrAbortHandler)

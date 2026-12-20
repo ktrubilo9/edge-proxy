@@ -3,6 +3,8 @@ package handler
 import (
 	"net/http"
 	"strings"
+
+	"golang.org/x/net/http/httpguts"
 )
 
 var hopByHopHeaderNames = map[string]struct{}{
@@ -38,11 +40,13 @@ func isUpgradeRequest(header http.Header) bool {
 	return false
 }
 
+type blockedHeaders map[string]struct{}
+
 // removeHopByHopHeaders removes both known connection-specific fields and
 // fields nominated by Connection. Connection tokens must be collected before
-// the Connection header itself is deleted.
-func removeHopByHopHeaders(header http.Header) {
-	blocked := make(map[string]struct{}, len(hopByHopHeaderNames))
+// the Connection header itself is deleted. Keep them for later trailers.
+func removeHopByHopHeaders(header http.Header) blockedHeaders {
+	blocked := make(blockedHeaders, len(hopByHopHeaderNames))
 	for name := range hopByHopHeaderNames {
 		blocked[name] = struct{}{}
 	}
@@ -54,6 +58,40 @@ func removeHopByHopHeaders(header http.Header) {
 		if _, remove := blocked[strings.ToLower(name)]; remove {
 			delete(header, name)
 		}
+	}
+	return blocked
+}
+
+func (blocked blockedHeaders) allowTrailer(name string) bool {
+	_, skip := blocked[strings.ToLower(name)]
+	return !skip && !strings.EqualFold(name, "X-Request-ID") && httpguts.ValidTrailerHeader(name)
+}
+
+// Announce the permitted names before WriteHeader. Only the names are known
+// at this point, and more can arrive when the body reaches EOF.
+func (blocked blockedHeaders) announceTrailers(dst, trailers http.Header) map[string]bool {
+	if len(trailers) == 0 {
+		return nil
+	}
+	announced := make(map[string]bool, len(trailers))
+	for name := range trailers {
+		if blocked.allowTrailer(name) {
+			dst.Add("Trailer", name)
+			announced[name] = true
+		}
+	}
+	return announced
+}
+
+func (blocked blockedHeaders) copyTrailers(dst, trailers http.Header, announced map[string]bool) {
+	for name, values := range trailers {
+		if !announced[name] {
+			if !blocked.allowTrailer(name) {
+				continue
+			}
+			name = http.TrailerPrefix + name
+		}
+		dst[name] = values
 	}
 }
 

@@ -453,6 +453,11 @@ func TestProxyHandlerFiltersHopByHopResponseHeaders(t *testing.T) {
 	if body := strings.TrimSpace(rec.Body.String()); body != "created" {
 		t.Fatalf("body = %q, want created", body)
 	}
+	resp := rec.Result()
+	t.Cleanup(func() { _ = resp.Body.Close() })
+	if got := resp.Trailer.Get("X-Response-Trailer"); got != "checksum" {
+		t.Errorf("X-Response-Trailer = %q, want checksum", got)
+	}
 	for _, name := range []string{
 		"Connection",
 		"Keep-Alive",
@@ -460,14 +465,13 @@ func TestProxyHandlerFiltersHopByHopResponseHeaders(t *testing.T) {
 		"Proxy-Authorization",
 		"Proxy-Connection",
 		"TE",
-		"Trailer",
 		"Transfer-Encoding",
 		"Upgrade",
 		"X-Backend-State",
 		"X-Response-Trailer",
 	} {
-		if headerContains(rec.Header(), name) {
-			t.Errorf("downstream response contains hop-by-hop header %q: %v", name, rec.Header())
+		if headerContains(resp.Header, name) {
+			t.Errorf("downstream response contains unexpected header %q: %v", name, resp.Header)
 		}
 	}
 	if got, want := rec.Header().Values("X-End-To-End"), []string{"one", "two"}; !reflect.DeepEqual(got, want) {
