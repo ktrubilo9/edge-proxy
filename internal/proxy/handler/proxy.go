@@ -217,13 +217,14 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 
 		// Filter only the upstream header map before copying it. The response
 		// writer already contains proxy-owned headers such as X-Request-ID.
-		removeHopByHopHeaders(resp.Header)
+		blocked := removeHopByHopHeaders(resp.Header)
 		resp.Header.Del("X-Request-ID")
 		for k, v := range resp.Header {
 			for _, vv := range v {
 				w.Header().Add(k, vv)
 			}
 		}
+		announced := blocked.announceTrailers(w.Header(), resp.Trailer)
 		w.WriteHeader(resp.StatusCode)
 
 		responseSize, readErr, writeErr := copyResponse(w, resp)
@@ -252,6 +253,9 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 			// end the response cleanly and pass truncated data off as complete,
 			// so drop the connection instead.
 			panic(http.ErrAbortHandler)
+		}
+		if len(resp.Trailer) > 0 {
+			blocked.copyTrailers(w.Header(), resp.Trailer, announced)
 		}
 
 		// Latency is the time until the backend's headers arrived. Including the

@@ -382,7 +382,7 @@ Feature parity with established proxies is not a goal. Progress is tracked in th
   mark them active.
 - The adaptive load balancer is implemented but still experimental. It spreads
   connections less evenly than `least-connections`, even between equal backends.
-- HTTP upgrades and trailers are not yet supported.
+- HTTP upgrades and request trailers are not yet supported.
 - Request size, URL length, and header limits are not yet configurable per
   virtual host.
 
