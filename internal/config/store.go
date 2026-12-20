@@ -38,13 +38,43 @@ func SaveConfig(path string, cfg *FullConfig) error {
 		return err
 	}
 
-	// Write then rename so a crash cannot leave a partially encoded JSON file at
-	// the configured path. The temporary file must share its directory because
-	// rename atomicity is only expected on the same filesystem.
+	// Write, sync and then rename so neither a crash nor a power cut can leave a
+	// partially encoded JSON file at the configured path. The temporary file must
+	// share its directory because rename atomicity is only expected on the same
+	// filesystem.
 	tmpPath := path + ".tmp"
-	if err := os.WriteFile(tmpPath, data, 0644); err != nil {
+	if err := writeSyncedFile(tmpPath, data); err != nil {
 		return err
 	}
 
-	return os.Rename(tmpPath, path)
+	if err := os.Rename(tmpPath, path); err != nil {
+		_ = os.Remove(tmpPath)
+		return err
+	}
+	return nil
+}
+
+// writeSyncedFile writes data to path and flushes it to disk before closing, so
+// a power cut after the rename cannot leave an empty or incomplete file. If the
+// write fails after the file was opened, the incomplete file is removed.
+func writeSyncedFile(path string, data []byte) (err error) {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	if err != nil {
+		// Nothing was written, and whatever is already at path, such as a
+		// directory, is left alone.
+		return err
+	}
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+		if err != nil {
+			_ = os.Remove(path)
+		}
+	}()
+
+	if _, err := f.Write(data); err != nil {
+		return err
+	}
+	return f.Sync()
 }

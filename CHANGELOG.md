@@ -26,6 +26,12 @@ change configuration formats and behavior; such changes are listed under
 - Rate limiting: a `429` response now carries a `Retry-After` header with the
   whole number of seconds, at least 1, until the next request will be allowed.
 
+### Fixed
+
+- Saving the configuration flushes the temporary file to disk before replacing
+  the old file, so after a power cut the file holds either the old or the new
+  configuration. A failed save no longer leaves the temporary file behind.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed
