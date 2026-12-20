@@ -25,6 +25,7 @@ change configuration formats and behavior; such changes are listed under
 - `GET /api/decisions` shows the trial and side of a request.
 - Rate limiting: a `429` response now carries a `Retry-After` header with the
   whole number of seconds, at least 1, until the next request will be allowed.
+- Response trailers reach the client. Request trailers are not supported yet.
 
 ### Fixed
 
