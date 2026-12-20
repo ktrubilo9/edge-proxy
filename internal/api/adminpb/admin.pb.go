@@ -2242,7 +2242,6 @@ type PathRoute struct {
 	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
 	BackendIds    []string               `protobuf:"bytes,2,rep,name=backend_ids,json=backendIds,proto3" json:"backend_ids,omitempty"`
 	StripPrefix   bool                   `protobuf:"varint,3,opt,name=strip_prefix,json=stripPrefix,proto3" json:"strip_prefix,omitempty"`
-	Rewrite       string                 `protobuf:"bytes,4,opt,name=rewrite,proto3" json:"rewrite,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2296,13 +2295,6 @@ func (x *PathRoute) GetStripPrefix() bool {
 		return x.StripPrefix
 	}
 	return false
-}
-
-func (x *PathRoute) GetRewrite() string {
-	if x != nil {
-		return x.Rewrite
-	}
-	return ""
 }
 
 type VirtualHost struct {
@@ -2816,13 +2808,12 @@ const file_admin_proto_rawDesc = "" +
 	"\x17GetVirtualHostsResponse\x127\n" +
 	"\rvirtual_hosts\x18\x01 \x03(\v2\x12.admin.VirtualHostR\fvirtualHosts\"/\n" +
 	"\x15GetVirtualHostRequest\x12\x16\n" +
-	"\x06domain\x18\x01 \x01(\tR\x06domain\"}\n" +
+	"\x06domain\x18\x01 \x01(\tR\x06domain\"r\n" +
 	"\tPathRoute\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1f\n" +
 	"\vbackend_ids\x18\x02 \x03(\tR\n" +
 	"backendIds\x12!\n" +
-	"\fstrip_prefix\x18\x03 \x01(\bR\vstripPrefix\x12\x18\n" +
-	"\arewrite\x18\x04 \x01(\tR\arewrite\"\xa7\x01\n" +
+	"\fstrip_prefix\x18\x03 \x01(\bR\vstripPrefixJ\x04\b\x04\x10\x05R\arewrite\"\xa7\x01\n" +
 	"\vVirtualHost\x12\x16\n" +
 	"\x06domain\x18\x01 \x01(\tR\x06domain\x12\x1f\n" +
 	"\vbackend_ids\x18\x02 \x03(\tR\n" +

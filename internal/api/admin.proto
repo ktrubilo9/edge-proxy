@@ -305,7 +305,8 @@ message PathRoute {
     string path = 1;
     repeated string backend_ids = 2;
     bool strip_prefix = 3;
-    string rewrite = 4;
+    reserved 4;
+    reserved "rewrite";
 }
 
 message VirtualHost {
