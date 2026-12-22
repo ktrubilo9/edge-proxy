@@ -33,7 +33,7 @@ services:
       - TRUSTED_PROXY_CIDRS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
     # The proxy saves configuration changes, so it works on a copy. A restart must
     # not bring the original back.
-    entrypoint: ["sh", "-c", "mkdir -p /config && cp -n /e2e-config.json /config/config.json; exec ./reverse-proxy"]
+    entrypoint: ["sh", "-c", "cp -n /e2e-config.json /config/config.json; exec ./reverse-proxy"]
     configs:
       - source: proxy
         target: /e2e-config.json

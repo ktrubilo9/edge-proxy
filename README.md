@@ -127,9 +127,14 @@ backend URLs can use service names from the shared Docker network:
 
 Use a separate configuration file for each environment when backend addresses
 or routing rules differ. When running the binary directly, `CONFIG_PATH`
-selects the file loaded by the proxy. In a container, mount the selected file
-and set `CONFIG_PATH` to its path. Runtime changes made through the Admin API
+selects the file loaded by the proxy. Runtime changes made through the Admin API
 are persisted as concrete values to that file.
+
+The containers run as user 10001, not as root. To use your own configuration in a
+container, mount a directory at `/config` and set `CONFIG_PATH` to a file in it,
+such as `/config/config.json`. Mount the directory, not only the file, because
+saving replaces the file. User 10001 must be able to write to the directory; on
+Linux, run `sudo chown -R 10001:10001` on it.
 
 Environment variables remain available for secrets and process-level startup
 settings. They are not expanded inside the JSON configuration. The local
@@ -188,7 +193,7 @@ Passive observations use the same thresholds as active probes. If health
 checking is disabled, enabled backends are considered available immediately.
 
 Runtime changes made through the admin API are persisted to the configured JSON
-file. Mount that file as a volume when configuration must survive container
+file. Mount its directory as a volume when configuration must survive container
 replacement.
 
 Virtual hosts match the `Host` header without regard to letter case, the port or a

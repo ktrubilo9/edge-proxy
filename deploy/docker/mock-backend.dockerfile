@@ -14,4 +14,5 @@ WORKDIR /app
 COPY --from=build /app/mock-backend .
 
 EXPOSE 3000
+USER 10001:10001
 CMD ["./mock-backend"]

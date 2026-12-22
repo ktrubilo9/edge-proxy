@@ -25,7 +25,7 @@ services:
       - ADMIN_GRPC_TOKEN=benchmark-only
       - OPS_ADDR=0.0.0.0:9091
     # The proxy saves configuration changes, so it works on a copy.
-    entrypoint: ["sh", "-c", "mkdir -p /config && cp /benchmark-config.json /config/config.json && exec ./reverse-proxy"]
+    entrypoint: ["sh", "-c", "cp /benchmark-config.json /config/config.json && exec ./reverse-proxy"]
     volumes:
       - ./config.json:/benchmark-config.json:ro
     depends_on: [backend-a, backend-b, backend-c]
