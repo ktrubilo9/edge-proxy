@@ -131,6 +131,17 @@ selects the file loaded by the proxy. In a container, mount the selected file
 and set `CONFIG_PATH` to its path. Runtime changes made through the Admin API
 are persisted as concrete values to that file.
 
+Check a file without starting the proxy or changing the file:
+
+```bash
+reverse-proxy -check-config configs/config.json
+```
+
+Exit 0 prints `configuration is valid`. A missing file, broken JSON, or invalid
+settings are printed together and the command exits 1. A mistake that only
+exists because an earlier one failed, such as every route naming a backend id
+that was rejected, is not repeated.
+
 Environment variables remain available for secrets and process-level startup
 settings. They are not expanded inside the JSON configuration. The local
 `.env` file is used by Docker Compose for values such as admin tokens and the

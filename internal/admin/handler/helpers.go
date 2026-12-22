@@ -64,7 +64,12 @@ func respondAdminRPCError(w http.ResponseWriter, message string, err error) {
 }
 
 // clientErrorStatus maps validation-ish admin failures to 4xx.
+// A check may list several problems, separated by newlines. The status follows
+// the first line, which is the single failure this mapping used to see.
 func clientErrorStatus(msg string) int {
+	if line, _, found := strings.Cut(msg, "\n"); found {
+		msg = line
+	}
 	lower := strings.ToLower(msg)
 	switch {
 	case strings.Contains(lower, "not found"),

@@ -9,6 +9,17 @@ import (
 	"os"
 )
 
+// CheckConfig reads path and reports every independent problem. It does not
+// modify the file or open a port. Load failures, including a missing file and
+// broken JSON, are returned as-is.
+func CheckConfig(path string) error {
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		return err
+	}
+	return ValidateConfig(cfg)
+}
+
 func LoadConfig(path string) (*FullConfig, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {

@@ -16,6 +16,8 @@ change configuration formats and behavior; such changes are listed under
 
 ### Added
 
+- `reverse-proxy -check-config` checks a configuration file and lists every
+  independent problem, without opening a port or changing the file.
 - Trials: test other backends on a share of real clients, then keep or stop
   them, with `POST /api/trial` and related operations of the admin API. See the
   README. The interval for the difference in error rates takes into account that
