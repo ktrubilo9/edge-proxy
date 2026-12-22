@@ -13,6 +13,10 @@ change configuration formats and behavior; such changes are listed under
   and duplicate path routes on the same virtual host are now rejected by
   configuration validation instead of being silently ignored at request time.
   Remove trailing slashes and duplicates before upgrading.
+- The containers run as user 10001 instead of root. If you mount a directory for
+  the configuration, make it writable for this user, for example with
+  `chown -R 10001:10001`. Otherwise changes made through the admin API cannot be
+  saved.
 
 ### Added
 
