@@ -94,6 +94,7 @@ func ValidateConfig(cfg *FullConfig) error {
 
 	allowedStrategies := map[string]struct{}{
 		"least-connections": {},
+		"random-two":        {},
 		"adaptive":          {},
 	}
 

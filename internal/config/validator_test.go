@@ -120,6 +120,15 @@ func TestValidateConfigRejectsEmptyPathRoutePath(t *testing.T) {
 	}
 }
 
+func TestValidateConfigAllowsRandomTwoLoadBalancingStrategy(t *testing.T) {
+	cfg := validTestConfig()
+	cfg.LoadBalancer.Strategy = "random-two"
+
+	if err := ValidateConfig(cfg); err != nil {
+		t.Fatalf("expected random-two strategy to be valid, got %v", err)
+	}
+}
+
 func TestValidateConfigAllowsAdaptiveLoadBalancingStrategy(t *testing.T) {
 	cfg := validTestConfig()
 	cfg.LoadBalancer.Strategy = "adaptive"

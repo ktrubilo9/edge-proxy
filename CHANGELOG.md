@@ -20,6 +20,9 @@ change configuration formats and behavior; such changes are listed under
 
 ### Added
 
+- `random-two` load balancing draws two backends in proportion to `weight` and
+  uses the one with fewer active connections. Weight is not applied again when
+  the two are compared.
 - Trials: test other backends on a share of real clients, then keep or stop
   them, with `POST /api/trial` and related operations of the admin API. See the
   README. The interval for the difference in error rates takes into account that

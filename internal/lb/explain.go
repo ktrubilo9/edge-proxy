@@ -18,8 +18,9 @@ type Candidate struct {
 	BackendID string
 
 	// Score is what the strategy compared: connections per unit of weight for
-	// least-connections, where the lowest wins, and the overall rating for
-	// adaptive, where a higher one is better.
+	// least-connections, where the lowest wins; active connections for
+	// random-two, where the lowest of the two drawn wins; and the overall
+	// rating for adaptive, where a higher one is better.
 	Score float64
 	// Probability is the chance this backend had of being chosen, from 0 to 1.
 	Probability float64

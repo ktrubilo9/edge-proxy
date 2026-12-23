@@ -25,6 +25,7 @@ func TestExplainedProbabilitiesMatchChoices(t *testing.T) {
 	m.IncrementActiveConnections("c")
 	for name, balancer := range map[string]LoadBalancer{
 		"least-connections": NewLeastConnections(m),
+		"random-two":        NewRandomTwo(m),
 		// A high temperature keeps more than one backend in play.
 		"adaptive": func() LoadBalancer { a := NewAdaptiveLB(m); a.temperature = 50; return a }(),
 	} {
