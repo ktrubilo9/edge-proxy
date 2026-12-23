@@ -1137,7 +1137,7 @@ components:
           description: Configured path route that matched, if any.
         strategy:
           type: string
-          enum: [least-connections, adaptive]
+          enum: [least-connections, random-two, adaptive]
         attempt:
           type: integer
           format: int32
@@ -1186,7 +1186,8 @@ components:
           type: number
           description: |
             For `least-connections`, active connections per unit of weight; the
-            lowest wins. For `adaptive`, the overall rating; higher is better.
+            lowest wins. For `random-two`, active connections; the lowest of the
+            two drawn wins. For `adaptive`, the overall rating; higher is better.
         probability:
           type: number
           minimum: 0
@@ -1397,4 +1398,4 @@ components:
       properties:
         strategy:
           type: string
-          enum: [least-connections, adaptive]
+          enum: [least-connections, random-two, adaptive]
