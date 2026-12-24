@@ -20,6 +20,8 @@ change configuration formats and behavior; such changes are listed under
 
 ### Added
 
+- `reverse-proxy -check-config` checks a configuration file and lists every
+  independent problem, without opening a port or changing the file.
 - `random-two` load balancing draws two backends in proportion to `weight` and
   uses the one with fewer active connections. Weight is not applied again when
   the two are compared.

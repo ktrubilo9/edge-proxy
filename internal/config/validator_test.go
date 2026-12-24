@@ -81,6 +81,110 @@ func validTestConfig() *FullConfig {
 	}
 }
 
+func TestValidateConfigReportsIndependentProblemsTogether(t *testing.T) {
+	cfg := validTestConfig()
+	cfg.Server.ProxyPort = 0
+	cfg.Server.AdminGrpcPort = 70000
+	cfg.Logging.Level = "loud"
+	cfg.LoadBalancer.Strategy = "round-robin"
+
+	err := ValidateConfig(cfg)
+	if err == nil {
+		t.Fatal("expected validation error, got nil")
+	}
+	for _, want := range []string{
+		"invalid proxy port: 0",
+		"invalid admin grpc port: 70000",
+		"invalid logging level: loud",
+		"invalid load balancer strategy: round-robin",
+	} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error = %q, missing %q", err.Error(), want)
+		}
+	}
+}
+
+func TestValidateConfigDoesNotCascadeFromOneBadBackend(t *testing.T) {
+	cfg := validTestConfig()
+	cfg.Backends[0].Id = ""
+	cfg.VirtualHosts[0].BackendIDs = []string{"backend-1", "also-missing"}
+	cfg.VirtualHosts[0].PathRoutes = []PathRoute{
+		{Path: "/a", BackendIDs: []string{"backend-1"}},
+		{Path: "/b", BackendIDs: []string{"also-missing"}},
+		{Path: "/c", BackendIDs: []string{"backend-1"}},
+	}
+
+	err := ValidateConfig(cfg)
+	if err == nil || !strings.Contains(err.Error(), "backend id cannot be empty") {
+		t.Fatalf("error = %v, want the empty backend id", err)
+	}
+	if strings.Contains(err.Error(), "unknown backend") {
+		t.Fatalf("one bad backend id cascaded into %q", err.Error())
+	}
+}
+
+func TestValidateConfigReportsUnknownBackendsWhenAnotherBackendHasAMistake(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		breakIt func(cfg *FullConfig)
+		want    string
+	}{
+		{
+			name:    "bad URL",
+			breakIt: func(cfg *FullConfig) { cfg.Backends[0].URL = "not a url" },
+			want:    "invalid backend URL: not a url",
+		},
+		{
+			name: "duplicate id",
+			breakIt: func(cfg *FullConfig) {
+				cfg.Backends = append(cfg.Backends, &BackendConfig{Id: "backend-1", URL: "http://backend-3", Weight: 1, Enabled: true})
+			},
+			want: "duplicate backend id: backend-1",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := validTestConfig()
+			tt.breakIt(cfg)
+			cfg.VirtualHosts[0].BackendIDs = []string{"backend-1", "typo"}
+			cfg.VirtualHosts[0].PathRoutes = []PathRoute{{Path: "/api", BackendIDs: []string{"backend-2", "also-typo"}}}
+
+			err := ValidateConfig(cfg)
+			if err == nil {
+				t.Fatal("expected validation error, got nil")
+			}
+			for _, want := range []string{
+				tt.want,
+				"virtual host app.local references unknown backend: typo",
+				"path route /api on virtual host app.local references unknown backend: also-typo",
+			} {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("error = %q, missing %q", err.Error(), want)
+				}
+			}
+			if strings.Contains(err.Error(), "unknown backend: backend-") {
+				t.Errorf("error = %q, a known backend id was reported as unknown", err.Error())
+			}
+		})
+	}
+}
+
+func TestValidateConfigReportsOneUnknownBackendOnce(t *testing.T) {
+	cfg := validTestConfig()
+	cfg.VirtualHosts[0].BackendIDs = []string{"missing"}
+	cfg.VirtualHosts[0].PathRoutes = []PathRoute{
+		{Path: "/a", BackendIDs: []string{"missing"}},
+		{Path: "/b", BackendIDs: []string{"missing"}},
+	}
+
+	err := ValidateConfig(cfg)
+	if err == nil {
+		t.Fatal("expected validation error, got nil")
+	}
+	if got := strings.Count(err.Error(), "unknown backend"); got != 1 {
+		t.Fatalf("unknown backend reported %d times in %q, want 1", got, err.Error())
+	}
+}
+
 func TestValidateConfigRejectsUnknownVirtualHostBackend(t *testing.T) {
 	cfg := validTestConfig()
 	cfg.VirtualHosts[0].BackendIDs = []string{"missing-backend"}

@@ -130,6 +130,16 @@ or routing rules differ. When running the binary directly, `CONFIG_PATH`
 selects the file loaded by the proxy. Runtime changes made through the Admin API
 are persisted as concrete values to that file.
 
+Check a file without starting the proxy or changing the file:
+
+```bash
+reverse-proxy -check-config configs/config.json
+```
+
+Exit 0 prints `configuration is valid`. A missing file, broken JSON, or invalid
+settings are printed together and the command exits 1. A mistake that only
+exists because an earlier one failed, such as every route naming a backend id
+that was rejected, is not repeated.
 The containers run as user 10001, not as root. To use your own configuration in a
 container, mount a directory at `/config` and set `CONFIG_PATH` to a file in it,
 such as `/config/config.json`. Mount the directory, not only the file, because
