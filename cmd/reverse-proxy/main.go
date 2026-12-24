@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -27,8 +28,8 @@ func main() {
 	if version.PrintIfRequested(os.Args[1:], os.Stdout) {
 		return
 	}
-	if len(os.Args) > 1 && (os.Args[1] == "-check-config" || os.Args[1] == "--check-config") {
-		os.Exit(runCheckConfig(os.Args[2:], os.Stdout, os.Stderr))
+	if args, ok := checkConfigArgs(os.Args[1:]); ok {
+		os.Exit(runCheckConfig(args, os.Stdout, os.Stderr))
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -39,20 +40,38 @@ func main() {
 	}
 }
 
+// checkConfigArgs reports whether args ask to check a configuration file, in
+// the forms "-check-config path", "-check-config=path" and their "--" spellings.
+// It returns the arguments that follow the flag, which runCheckConfig checks.
+func checkConfigArgs(args []string) ([]string, bool) {
+	if len(args) == 0 {
+		return nil, false
+	}
+	if args[0] == "-check-config" || args[0] == "--check-config" {
+		return args[1:], true
+	}
+	for _, prefix := range []string{"-check-config=", "--check-config="} {
+		if path, ok := strings.CutPrefix(args[0], prefix); ok {
+			return append([]string{path}, args[1:]...), true
+		}
+	}
+	return nil, false
+}
+
 // runCheckConfig validates one file and returns a process status. It does not
 // open a port. 0 means the file is valid, 1 means it is not, and 2 means the
 // command itself was used wrong.
 func runCheckConfig(args []string, out, errOut io.Writer) int {
 	if len(args) != 1 || args[0] == "" {
-		fmt.Fprintln(errOut, "usage: reverse-proxy -check-config path/to/config.json")
+		_, _ = fmt.Fprintln(errOut, "usage: reverse-proxy -check-config path/to/config.json")
 		return 2
 	}
 	err := config.CheckConfig(args[0])
 	if err == nil {
-		fmt.Fprintln(out, "configuration is valid")
+		_, _ = fmt.Fprintln(out, "configuration is valid")
 		return 0
 	}
-	fmt.Fprintln(errOut, err.Error())
+	_, _ = fmt.Fprintln(errOut, err.Error())
 	return 1
 }
 

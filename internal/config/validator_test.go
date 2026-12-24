@@ -123,6 +123,51 @@ func TestValidateConfigDoesNotCascadeFromOneBadBackend(t *testing.T) {
 	}
 }
 
+func TestValidateConfigReportsUnknownBackendsWhenAnotherBackendHasAMistake(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		breakIt func(cfg *FullConfig)
+		want    string
+	}{
+		{
+			name:    "bad URL",
+			breakIt: func(cfg *FullConfig) { cfg.Backends[0].URL = "not a url" },
+			want:    "invalid backend URL: not a url",
+		},
+		{
+			name: "duplicate id",
+			breakIt: func(cfg *FullConfig) {
+				cfg.Backends = append(cfg.Backends, &BackendConfig{Id: "backend-1", URL: "http://backend-3", Weight: 1, Enabled: true})
+			},
+			want: "duplicate backend id: backend-1",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg := validTestConfig()
+			tt.breakIt(cfg)
+			cfg.VirtualHosts[0].BackendIDs = []string{"backend-1", "typo"}
+			cfg.VirtualHosts[0].PathRoutes = []PathRoute{{Path: "/api", BackendIDs: []string{"backend-2", "also-typo"}}}
+
+			err := ValidateConfig(cfg)
+			if err == nil {
+				t.Fatal("expected validation error, got nil")
+			}
+			for _, want := range []string{
+				tt.want,
+				"virtual host app.local references unknown backend: typo",
+				"path route /api on virtual host app.local references unknown backend: also-typo",
+			} {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("error = %q, missing %q", err.Error(), want)
+				}
+			}
+			if strings.Contains(err.Error(), "unknown backend: backend-") {
+				t.Errorf("error = %q, a known backend id was reported as unknown", err.Error())
+			}
+		})
+	}
+}
+
 func TestValidateConfigReportsOneUnknownBackendOnce(t *testing.T) {
 	cfg := validTestConfig()
 	cfg.VirtualHosts[0].BackendIDs = []string{"missing"}

@@ -39,6 +39,9 @@ func ValidateConfig(cfg *FullConfig) error {
 	backendURLs := make(map[string]struct{}, len(cfg.Backends))
 	enabledBackends := 0
 	backendsOK := len(cfg.Backends) > 0
+	// backendIDsKnown is false only when some backend has no id at all, so the
+	// set of ids is incomplete and unknown-backend checks could mislead.
+	backendIDsKnown := backendsOK
 	if !backendsOK {
 		add(fmt.Errorf("no backends configured"))
 	}
@@ -47,12 +50,20 @@ func ValidateConfig(cfg *FullConfig) error {
 		if backend == nil {
 			add(fmt.Errorf("backend config cannot be nil"))
 			backendsOK = false
+			backendIDsKnown = false
 			continue
 		}
 		usable := true
+		duplicateID := false
 		if backend.Id == "" {
 			add(fmt.Errorf("backend id cannot be empty"))
 			usable = false
+			backendIDsKnown = false
+		} else if _, exists := backendIDs[backend.Id]; exists {
+			duplicateID = true
+		} else {
+			// The id is known even if the rest of the backend is wrong.
+			backendIDs[backend.Id] = struct{}{}
 		}
 		if backend.URL == "" {
 			add(fmt.Errorf("backend URL cannot be empty"))
@@ -72,7 +83,7 @@ func ValidateConfig(cfg *FullConfig) error {
 			continue
 		}
 
-		if _, exists := backendIDs[backend.Id]; exists {
+		if duplicateID {
 			add(fmt.Errorf("duplicate backend id: %s", backend.Id))
 			backendsOK = false
 			continue
@@ -194,7 +205,7 @@ func ValidateConfig(cfg *FullConfig) error {
 			add(err)
 		}
 		// A rejected backend id would otherwise be repeated for every route.
-		if backendsOK {
+		if backendIDsKnown {
 			for _, backendID := range vhost.BackendIDs {
 				reportUnknownBackend(backendID, fmt.Errorf("virtual host %s references unknown backend: %s", vhost.Domain, backendID))
 			}
@@ -226,7 +237,7 @@ func ValidateConfig(cfg *FullConfig) error {
 				add(fmt.Errorf("path route %s on virtual host %s must define backend_ids when the virtual host has no default backends", route.Path, vhost.Domain))
 			}
 
-			if backendsOK {
+			if backendIDsKnown {
 				for _, backendID := range route.BackendIDs {
 					reportUnknownBackend(backendID, fmt.Errorf("path route %s on virtual host %s references unknown backend: %s", route.Path, vhost.Domain, backendID))
 				}
