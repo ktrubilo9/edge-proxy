@@ -13,11 +13,18 @@ change configuration formats and behavior; such changes are listed under
   and duplicate path routes on the same virtual host are now rejected by
   configuration validation instead of being silently ignored at request time.
   Remove trailing slashes and duplicates before upgrading.
+- The containers run as user 10001 instead of root. If you mount a directory for
+  the configuration, make it writable for this user, for example with
+  `chown -R 10001:10001`. Otherwise changes made through the admin API cannot be
+  saved.
 
 ### Added
 
 - `reverse-proxy -check-config` checks a configuration file and lists every
   independent problem, without opening a port or changing the file.
+- `random-two` load balancing draws two backends in proportion to `weight` and
+  uses the one with fewer active connections. Weight is not applied again when
+  the two are compared.
 - Trials: test other backends on a share of real clients, then keep or stop
   them, with `POST /api/trial` and related operations of the admin API. See the
   README. The interval for the difference in error rates takes into account that

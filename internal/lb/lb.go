@@ -19,6 +19,8 @@ func GetLoadBalancer(strategy string, m *metrics.Metrics) LoadBalancer {
 		return NewLeastConnections(m)
 	case "adaptive":
 		return NewAdaptiveLB(m)
+	case "random-two":
+		return NewRandomTwo(m)
 	default:
 		logger.Warn("Unknown load balancing strategy, defaulting to least-connections", map[string]interface{}{
 			"strategy": strategy,

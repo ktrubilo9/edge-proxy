@@ -12,4 +12,5 @@ FROM alpine:3.20
 WORKDIR /app
 COPY --from=build /app/admin-api .
 EXPOSE 8081
+USER 10001:10001
 CMD ["./admin-api"]

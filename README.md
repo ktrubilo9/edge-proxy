@@ -19,7 +19,7 @@ At runtime, Edge Proxy:
 - selects optional path routes using longest-match precedence;
 - can strip a matched path prefix before forwarding upstream;
 - forwards only to enabled backends that are currently marked active;
-- supports `least-connections` and experimental `adaptive` load balancing;
+- supports `least-connections`, `random-two`, and experimental `adaptive` load balancing;
 - retries retryable requests once on an alternate backend;
 - tests other backends on a share of real clients before you keep them;
 - runs active backend health checks and exposes backend status;
@@ -127,8 +127,7 @@ backend URLs can use service names from the shared Docker network:
 
 Use a separate configuration file for each environment when backend addresses
 or routing rules differ. When running the binary directly, `CONFIG_PATH`
-selects the file loaded by the proxy. In a container, mount the selected file
-and set `CONFIG_PATH` to its path. Runtime changes made through the Admin API
+selects the file loaded by the proxy. Runtime changes made through the Admin API
 are persisted as concrete values to that file.
 
 Check a file without starting the proxy or changing the file:
@@ -141,6 +140,11 @@ Exit 0 prints `configuration is valid`. A missing file, broken JSON, or invalid
 settings are printed together and the command exits 1. A mistake that only
 exists because an earlier one failed, such as every route naming a backend id
 that was rejected, is not repeated.
+The containers run as user 10001, not as root. To use your own configuration in a
+container, mount a directory at `/config` and set `CONFIG_PATH` to a file in it,
+such as `/config/config.json`. Mount the directory, not only the file, because
+saving replaces the file. User 10001 must be able to write to the directory; on
+Linux, run `sudo chown -R 10001:10001` on it.
 
 Environment variables remain available for secrets and process-level startup
 settings. They are not expanded inside the JSON configuration. The local
@@ -154,7 +158,7 @@ Important fields:
 | --- | --- |
 | `server.proxy_port` | Public proxy HTTP port |
 | `server.admin_grpc_port` | Persisted admin gRPC port setting; the listener currently uses `ADMIN_GRPC_ADDR` |
-| `load_balancing.strategy` | Load-balancing strategy: `least-connections` (fewest active connections relative to `weight`) or experimental `adaptive` |
+| `load_balancing.strategy` | Load-balancing strategy: `least-connections` (fewest active connections relative to `weight`), `random-two` (two backends drawn in proportion to `weight`, then the one with fewer active connections), or experimental `adaptive` |
 | `backends` | Upstream backend definitions with stable `id` values |
 | `virtual_hosts` | Host-based routing policies using `backend_ids` |
 | `path_routes` | Optional path-specific backend selection |
@@ -199,7 +203,7 @@ Passive observations use the same thresholds as active probes. If health
 checking is disabled, enabled backends are considered available immediately.
 
 Runtime changes made through the admin API are persisted to the configured JSON
-file. Mount that file as a volume when configuration must survive container
+file. Mount its directory as a volume when configuration must survive container
 replacement.
 
 Virtual hosts match the `Host` header without regard to letter case, the port or a
