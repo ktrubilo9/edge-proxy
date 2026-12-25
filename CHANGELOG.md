@@ -26,9 +26,9 @@ change configuration formats and behavior; such changes are listed under
   uses the one with fewer active connections. Weight is not applied again when
   the two are compared.
 - Trials: test other backends on a share of real clients, then keep or stop
-  them, with `POST /api/trial` and related operations of the admin API. See the
-  README. The interval for the difference in error rates takes into account that
-  requests of one client are related.
+  them, with `POST /api/trial` and related operations of the admin API. See
+  `docs/trials.md`. The interval for the difference in error rates takes into
+  account that requests of one client are related.
 - A trial ends by itself if its error rate is clearly more than 5 percentage points
   above that of the current backends. `max_error_increase` changes the limit.
 - `GET /api/decisions` shows the trial and side of a request.
@@ -120,7 +120,7 @@ reliable, and the proxy can explain where it sent a request.
 
 - `adaptive` is experimental. It spreads connections less evenly than
   `least-connections`.
-- See "Current Limitations" in the README for features that are not supported
+- See "Current limitations" in the README for features that are not supported
   yet.
 
 ## [0.1.0-alpha] - 2026-07-14

@@ -53,6 +53,14 @@ OpenAPI document so route changes cannot silently leave the contract behind.
 The generated **API Reference** tab contains schemas, examples, response
 codes, and ready-to-adapt cURL, Go, JavaScript, and Python requests.
 
+## Routing decisions
+
+`GET /api/decisions` shows why the proxy chose a backend for recent requests: the
+readings of every candidate, its chance of being chosen, and which backends were
+left out and why. Filter with `host`, `backend` and `limit`. The last 1000
+decisions are kept in memory. They contain the matched route, never the request
+path or query.
+
 ## HTTP behavior
 
 - Successful operations return JSON with status `200`. Collection endpoints
