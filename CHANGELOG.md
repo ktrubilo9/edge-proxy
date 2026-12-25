@@ -123,8 +123,6 @@ reliable, and the proxy can explain where it sent a request.
 
 - `adaptive` is experimental. It spreads connections less evenly than
   `least-connections`.
-- See "Current limitations" in the README for features that are not supported
-  yet.
 
 ## [0.1.0-alpha] - 2026-07-14
 

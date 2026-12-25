@@ -5,8 +5,9 @@
 [![Project status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)](#project-status)
 
 A reverse proxy in Go that tries routing changes on real traffic before keeping them.
+It started as my engineering thesis, and I use it to learn how proxies work inside.
 
-![Grafana dashboard during a load test](docs/images/grafana.png)
+![A broken version is stopped by the proxy](docs/images/demo.gif)
 
 ## Try a change before you keep it
 
@@ -23,9 +24,8 @@ or stop the trial. If the new version clearly fails more often, the proxy stops 
 trial by itself. One that fails every request is out after about 20 requests, if they
 came from at least 10 clients.
 
-![A broken version is stopped by the proxy](docs/images/demo.gif)
-
-[How trials work](docs/trials.md)
+Want to see it yourself? [Run the demo](scripts/demo/README.md), or read
+[how trials work](docs/trials.md).
 
 ## What else it does
 
@@ -38,6 +38,8 @@ came from at least 10 clients.
   where it did.
 - Limits requests per client.
 - Exports Prometheus metrics and comes with a Grafana dashboard.
+
+![Grafana dashboard during a load test](docs/images/grafana.png)
 
 ## Quick start
 
@@ -103,10 +105,13 @@ request sees either the old configuration or the new one, never a mix.
 This is an early preview. Configuration formats and APIs may still change; the
 [changelog](CHANGELOG.md) says how to upgrade.
 
+There is no TLS or WebSocket support yet, so put it
+[behind a proxy that handles HTTPS](docs/configuration.md#behind-another-proxy).
+
 | Version | Goal |
 | --- | --- |
 | 0.1 | Forward requests reliably and explain every routing decision |
-| 0.2 | Try a routing change on a small share of real traffic |
+| 0.2 (in progress) | Try a routing change on a small share of real traffic |
 | 0.3 | Keep or undo the change automatically, based on its results |
 | 0.4 | Show that this works, with published benchmarks and failure tests |
 
