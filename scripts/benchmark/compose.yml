@@ -1,5 +1,5 @@
 # Isolated stack for scripts/benchmark/run.py. See docs/benchmark.md.
-name: edge-proxy-benchmark
+name: tryout-benchmark
 
 x-backend: &backend
   build:

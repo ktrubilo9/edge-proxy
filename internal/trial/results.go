@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/decision"
 )
 
 const (

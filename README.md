@@ -1,6 +1,6 @@
-# Edge Proxy
+# Tryout
 
-[![CI](https://github.com/ktrubilo9/edge-proxy/actions/workflows/ci.yml/badge.svg)](https://github.com/ktrubilo9/edge-proxy/actions/workflows/ci.yml)
+[![CI](https://github.com/ktrubilo9/tryout/actions/workflows/ci.yml/badge.svg)](https://github.com/ktrubilo9/tryout/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Project status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)](#project-status)
 
@@ -94,7 +94,7 @@ request sees either the old configuration or the new one, never a mix.
   checks, containers and metrics
 - [Trials](docs/trials.md) and their [design](docs/design/trials.md)
 - [Admin API guide](docs/api-reference.md) and
-  [browsable reference](https://ktrubilo9.github.io/edge-proxy/api/)
+  [browsable reference](https://ktrubilo9.github.io/tryout/api/)
 - [Load balancer benchmark](docs/benchmark.md)
 - [Changelog](CHANGELOG.md)
 
@@ -111,13 +111,13 @@ This is an early preview. Configuration formats and APIs may still change; the
 | 0.4 | Show that this works, with published benchmarks and failure tests |
 
 I track progress in the
-[milestones](https://github.com/ktrubilo9/edge-proxy/milestones).
+[milestones](https://github.com/ktrubilo9/tryout/milestones).
 
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome.
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start, and
-[issues](https://github.com/ktrubilo9/edge-proxy/issues) are the place for bugs
+[issues](https://github.com/ktrubilo9/tryout/issues) are the place for bugs
 and proposals.
 
 ## License

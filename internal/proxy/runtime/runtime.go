@@ -1,13 +1,13 @@
 package runtime
 
 import (
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
-	"github.com/ktrubilo9/edge-proxy/internal/lb"
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/metrics"
-	"github.com/ktrubilo9/edge-proxy/internal/trial"
-	"github.com/ktrubilo9/edge-proxy/internal/view"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/lb"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/metrics"
+	"github.com/ktrubilo9/tryout/internal/trial"
+	"github.com/ktrubilo9/tryout/internal/view"
 	"net"
 	"net/http"
 	"sync"

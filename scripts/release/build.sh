@@ -35,11 +35,11 @@ for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; d
   suffix=
   if [[ $os == windows ]]; then suffix=.exe; fi
 
-  name=edge-proxy_${version#v}_${os}_${arch}
+  name=tryout_${version#v}_${os}_${arch}
   mkdir -p "$out/$name/configs"
   for command in reverse-proxy admin-api; do
     CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-      -ldflags "-s -w -X github.com/ktrubilo9/edge-proxy/internal/version.Version=$version" \
+      -ldflags "-s -w -X github.com/ktrubilo9/tryout/internal/version.Version=$version" \
       -o "$out/$name/$command$suffix" "./cmd/$command"
   done
   cp LICENSE README.md CHANGELOG.md "$out/$name/"

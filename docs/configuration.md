@@ -72,7 +72,7 @@ trusted private network.
 
 ### Behind another proxy
 
-When another proxy is placed in front of Edge Proxy, set `TRUSTED_PROXY_CIDRS` to
+When another proxy is placed in front of Tryout, set `TRUSTED_PROXY_CIDRS` to
 only its network ranges. Forwarded client IP headers from other peers are ignored.
 Without this setting, all users look like one client to rate limiting and trials.
 

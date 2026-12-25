@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	healthview "github.com/ktrubilo9/edge-proxy/internal/health"
-	"github.com/ktrubilo9/edge-proxy/internal/middleware"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/config"
+	healthview "github.com/ktrubilo9/tryout/internal/health"
+	"github.com/ktrubilo9/tryout/internal/middleware"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/testutil"
 )
 
 const (

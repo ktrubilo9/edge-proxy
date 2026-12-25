@@ -1,6 +1,6 @@
 package testutil
 
-import "github.com/ktrubilo9/edge-proxy/internal/config"
+import "github.com/ktrubilo9/tryout/internal/config"
 
 func DefaultHealthCheckConfig() config.HealthCheckConfig {
 	return DefaultHealthCheckConfigWithInterval(1000)

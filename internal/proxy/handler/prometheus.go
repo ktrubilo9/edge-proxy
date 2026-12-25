@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 	"net/http"
 
 	"github.com/prometheus/client_golang/prometheus"

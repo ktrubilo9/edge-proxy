@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 )
 
 func TestRandomTwoNoAvailableBackend(t *testing.T) {

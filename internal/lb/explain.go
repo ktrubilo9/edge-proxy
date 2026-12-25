@@ -1,7 +1,7 @@
 package lb
 
 import (
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 )
 
 // Explainer is implemented by strategies that can report why they chose a

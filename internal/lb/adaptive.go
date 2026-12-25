@@ -5,8 +5,8 @@ import (
 	"math/rand/v2"
 	"sync/atomic"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/metrics"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/metrics"
 )
 
 // AdaptiveLB implements a load balancer that scores backends using

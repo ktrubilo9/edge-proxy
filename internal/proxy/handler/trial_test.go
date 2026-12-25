@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/trial"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/trial"
 )
 
 func answering(status int, body string) http.HandlerFunc {

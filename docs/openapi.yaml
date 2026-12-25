@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Edge Proxy Admin API
+  title: Tryout Admin API
   version: 0.1.0
   description: |
-    The authenticated HTTP control plane for Edge Proxy runtime configuration.
+    The authenticated HTTP control plane for Tryout runtime configuration.
 
     The HTTP service forwards each request to the internal gRPC control plane.
     Successful mutations are persisted and published atomically. Authentication
@@ -16,11 +16,11 @@ info:
     name: MIT
     identifier: MIT
   contact:
-    name: Edge Proxy project
-    url: https://github.com/ktrubilo9/edge-proxy
+    name: Tryout project
+    url: https://github.com/ktrubilo9/tryout
 externalDocs:
-  description: Edge Proxy repository
-  url: https://github.com/ktrubilo9/edge-proxy
+  description: Tryout repository
+  url: https://github.com/ktrubilo9/tryout
 servers:
   - url: http://localhost:8081
     description: Default local admin listener
@@ -48,10 +48,10 @@ paths:
       description: |
         Returns all configured backends with their current runtime health state.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L11-L25).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L11-L25).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L11-L25
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L11-L25
       responses:
         "200":
           description: Configured backends.
@@ -79,10 +79,10 @@ paths:
       description: |
         Adds a uniquely identified HTTP or HTTPS backend and atomically publishes the new configuration.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L48-L72).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L48-L72).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L48-L72
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L48-L72
       requestBody:
         required: true
         content:
@@ -117,10 +117,10 @@ paths:
       description: |
         Returns the selected backend and its current runtime health state.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L26-L47).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L26-L47).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L26-L47
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L26-L47
       responses:
         "200":
           description: Current backend configuration and health state.
@@ -146,10 +146,10 @@ paths:
         existing URL. Weight must be positive. Omitting `enabled` decodes it as
         `false` and therefore disables the backend.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L73-L104).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L73-L104).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L73-L104
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L73-L104
       requestBody:
         required: true
         content:
@@ -182,10 +182,10 @@ paths:
       description: |
         Removes the backend and its references from virtual hosts and path routes, provided the resulting configuration remains valid.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L105-L129).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L105-L129).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L105-L129
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/backends.go#L105-L129
       responses:
         "200":
           $ref: "#/components/responses/MutationSucceeded"
@@ -205,10 +205,10 @@ paths:
       description: |
         Returns every configured host routing definition.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L11-L26).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L11-L26).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L11-L26
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L11-L26
       responses:
         "200":
           description: Configured virtual hosts.
@@ -233,10 +233,10 @@ paths:
       description: |
         Adds a host routing definition. If `security_policy_id` is omitted, the service uses `default`.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L49-L73).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L49-L73).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L49-L73
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L49-L73
       requestBody:
         required: true
         content:
@@ -271,10 +271,10 @@ paths:
       description: |
         Returns the routing definition selected by the path domain.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L27-L48).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L27-L48).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L27-L48
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L27-L48
       responses:
         "200":
           description: Virtual-host routing definition.
@@ -299,10 +299,10 @@ paths:
         `domain` is authoritative. If the body omits `security_policy_id`, the
         existing assignment is preserved.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L74-L105).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L74-L105).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L74-L105
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L74-L105
       requestBody:
         required: true
         content:
@@ -338,10 +338,10 @@ paths:
       description: |
         Deletes the routing definition selected by the path domain.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L106-L131).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L106-L131).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L106-L131
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L106-L131
       responses:
         "200":
           $ref: "#/components/responses/MutationSucceeded"
@@ -363,10 +363,10 @@ paths:
       description: |
         Returns the security policy assigned to the selected virtual host.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L132-L153).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L132-L153).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L132-L153
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L132-L153
       responses:
         "200":
           description: The virtual host and its resolved policy.
@@ -387,10 +387,10 @@ paths:
       description: |
         The path `domain` is authoritative. The referenced policy must exist.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L154-L185).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L154-L185).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L154-L185
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L154-L185
       requestBody:
         required: true
         content:
@@ -420,10 +420,10 @@ paths:
       description: |
         Returns every reusable security policy.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L186-L200).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L186-L200).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L186-L200
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L186-L200
       responses:
         "200":
           description: Configured reusable security policies.
@@ -447,10 +447,10 @@ paths:
       description: |
         The path `id` is authoritative and replaces any `id` supplied in the body.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L201-L227).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L201-L227).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L201-L227
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/virtual_hosts.go#L201-L227
       requestBody:
         required: true
         content:
@@ -482,10 +482,10 @@ paths:
       description: |
         Returns persisted listener ports. Updating these values does not restart live listeners yet.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46
       responses:
         "200":
           description: Current persisted server configuration.
@@ -504,10 +504,10 @@ paths:
       description: |
         A missing or zero-valued port keeps its current value. Live listeners are not restarted.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L11-L46
       requestBody:
         required: true
         content:
@@ -536,10 +536,10 @@ paths:
       description: |
         Returns the persisted load-balancing strategy.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80
       responses:
         "200":
           description: Current load-balancer configuration.
@@ -558,10 +558,10 @@ paths:
       description: |
         Validates and persists the selected load-balancing strategy.
 
-        Source: [Go handler](https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80).
+        Source: [Go handler](https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80).
       externalDocs:
         description: Go handler implementation
-        url: https://github.com/ktrubilo9/edge-proxy/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80
+        url: https://github.com/ktrubilo9/tryout/blob/839a8375f87966daa6fb21ee84dda76ee7af6ba9/internal/admin/handler/config.go#L47-L80
       requestBody:
         required: true
         content:
@@ -663,7 +663,7 @@ paths:
         The trial lives in memory: a restart ends it, and nothing is saved until it
         is kept. Only one trial runs at a time.
 
-        See the [design](https://github.com/ktrubilo9/edge-proxy/blob/main/docs/design/trials.md).
+        See the [design](https://github.com/ktrubilo9/tryout/blob/main/docs/design/trials.md).
       requestBody:
         required: true
         content:

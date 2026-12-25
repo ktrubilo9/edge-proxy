@@ -1,8 +1,8 @@
 package health
 
 import (
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
 type HealthRuntime interface {

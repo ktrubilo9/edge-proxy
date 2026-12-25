@@ -1,7 +1,7 @@
 package metrics
 
 import (
-	"github.com/ktrubilo9/edge-proxy/internal/view"
+	"github.com/ktrubilo9/tryout/internal/view"
 	"sync/atomic"
 	"time"
 )

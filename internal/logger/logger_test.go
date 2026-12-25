@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 )
 
 type failingWriter struct {

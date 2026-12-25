@@ -5,9 +5,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
 func sendAndGetDecisions(t *testing.T, rt *runtime.Runtime, target string) []*decision.Decision {

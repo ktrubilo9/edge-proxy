@@ -1,5 +1,5 @@
 # Isolated stack for scripts/e2e/trials/run.py, which starts and removes it.
-name: edge-proxy-e2e-trials
+name: tryout-e2e-trials
 
 x-backend: &backend
   build:

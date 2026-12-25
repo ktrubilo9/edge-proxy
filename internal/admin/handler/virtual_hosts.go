@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
 )
 
 func HandleVhostsList(proxyClient adminpb.ProxyAdminClient) http.HandlerFunc {

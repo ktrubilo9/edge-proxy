@@ -3,9 +3,9 @@ package handler
 import (
 	"encoding/json"
 	"errors"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	healthview "github.com/ktrubilo9/edge-proxy/internal/health"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/config"
+	healthview "github.com/ktrubilo9/tryout/internal/health"
+	"github.com/ktrubilo9/tryout/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"strings"

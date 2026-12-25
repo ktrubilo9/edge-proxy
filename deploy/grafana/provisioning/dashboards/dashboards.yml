@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: Edge Proxy
+  - name: Tryout
     orgId: 1
-    folder: Edge Proxy
+    folder: Tryout
     type: file
     disableDeletion: false
     editable: true

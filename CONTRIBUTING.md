@@ -1,6 +1,6 @@
 # Contributing
 
-Edge Proxy is an early-stage project. Contributions, experiments, bug reports,
+Tryout is an early-stage project. Contributions, experiments, bug reports,
 and documentation improvements are welcome.
 
 ## Before Writing Code
@@ -9,7 +9,7 @@ and documentation improvements are welcome.
 - For a larger feature or architectural change, open an issue first so the
   approach can be discussed.
 - Report security vulnerabilities
-  [privately on GitHub](https://github.com/ktrubilo9/edge-proxy/security/advisories/new),
+  [privately on GitHub](https://github.com/ktrubilo9/tryout/security/advisories/new),
   not in a public issue. Do not include real credentials or private traffic.
 
 ## Development

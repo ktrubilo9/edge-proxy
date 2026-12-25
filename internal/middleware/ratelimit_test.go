@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
 func newRateLimitTest(t *testing.T) (*runtime.Runtime, *RateLimitMiddleware, func(host string, requests int) (allowed int)) {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

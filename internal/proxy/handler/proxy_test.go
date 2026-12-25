@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/lb"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
-	"github.com/ktrubilo9/edge-proxy/internal/trial"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/lb"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/trial"
 )
 
 type stubLoadBalancer struct {

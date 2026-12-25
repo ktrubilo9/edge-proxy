@@ -3,8 +3,8 @@ package runtime
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/testutil"
 	"os"
 	"path/filepath"
 	"sync"

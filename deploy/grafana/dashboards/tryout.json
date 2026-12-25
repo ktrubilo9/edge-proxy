@@ -958,7 +958,7 @@
   "schemaVersion": 39,
   "style": "dark",
   "tags": [
-    "edge-proxy",
+    "tryout",
     "reverse-proxy",
     "prometheus"
   ],
@@ -971,8 +971,8 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "Edge Proxy",
-  "uid": "edge-proxy",
+  "title": "Tryout",
+  "uid": "tryout",
   "version": 1,
   "weekStart": ""
 }

@@ -13,10 +13,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/admin"
-	"github.com/ktrubilo9/edge-proxy/internal/admin/handler"
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
-	"github.com/ktrubilo9/edge-proxy/internal/version"
+	"github.com/ktrubilo9/tryout/internal/admin"
+	"github.com/ktrubilo9/tryout/internal/admin/handler"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/version"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"

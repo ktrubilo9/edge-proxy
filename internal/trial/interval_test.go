@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/decision"
 )
 
 // simulation describes the clients of both sides. Each client gets an error

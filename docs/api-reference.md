@@ -1,11 +1,11 @@
 ---
 title: Admin API guide
-description: Authentication, request conventions, and the generated reference for Edge Proxy's runtime control plane.
+description: Authentication, request conventions, and the generated reference for Tryout's runtime control plane.
 ---
 
 # Admin API guide
 
-Edge Proxy exposes a small HTTP control plane on port `8081`. It forwards
+Tryout exposes a small HTTP control plane on port `8081`. It forwards
 validated requests to the internal gRPC service, persists successful runtime
 changes, and publishes the resulting configuration atomically.
 
@@ -28,7 +28,7 @@ required.
 
 ## Contract sources
 
-- [`openapi.yaml`](https://github.com/ktrubilo9/edge-proxy/blob/main/docs/openapi.yaml)
+- [`openapi.yaml`](https://github.com/ktrubilo9/tryout/blob/main/docs/openapi.yaml)
   is the machine-readable OpenAPI 3.1 contract.
 - `cmd/admin-api/main.go` is the route-registration source of truth.
 - `internal/admin/handler` defines HTTP request and response behavior.

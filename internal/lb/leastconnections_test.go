@@ -3,8 +3,8 @@ package lb
 import (
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/metrics"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/metrics"
 )
 
 func TestLeastConnectionsNext(t *testing.T) {

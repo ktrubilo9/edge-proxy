@@ -2,7 +2,7 @@ package handler
 
 import (
 	"context"
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
 	"net/http"
 	"time"
 )

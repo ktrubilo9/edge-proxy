@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
 )
 
 func HandleDecisionsList(proxyClient adminpb.ProxyAdminClient) http.HandlerFunc {

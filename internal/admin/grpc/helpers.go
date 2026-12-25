@@ -3,10 +3,10 @@ package grpc
 import (
 	"errors"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/view"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/view"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

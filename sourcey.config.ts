@@ -1,10 +1,10 @@
 import { defineConfig, markdown, openapi } from "sourcey";
 
 export default defineConfig({
-  name: "Edge Proxy",
+  name: "Tryout",
   siteUrl:
     process.env.SOURCEY_SITE_URL || "https://ktrubilo9.github.io",
-  baseUrl: process.env.SOURCEY_BASE_URL || "/edge-proxy",
+  baseUrl: process.env.SOURCEY_BASE_URL || "/tryout",
   prettyUrls: "slash",
   theme: {
     preset: "api-first",
@@ -40,13 +40,13 @@ export default defineConfig({
     links: [
       {
         type: "github",
-        href: "https://github.com/ktrubilo9/edge-proxy",
+        href: "https://github.com/ktrubilo9/tryout",
       },
     ],
   },
   footer: {
     socials: {
-      github: "https://github.com/ktrubilo9/edge-proxy",
+      github: "https://github.com/ktrubilo9/tryout",
     },
   },
 });

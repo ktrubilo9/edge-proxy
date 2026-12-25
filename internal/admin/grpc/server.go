@@ -2,10 +2,10 @@ package grpc
 
 import (
 	"errors"
-	"github.com/ktrubilo9/edge-proxy/internal/admin"
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/admin"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 	"net"
 	"os"
 

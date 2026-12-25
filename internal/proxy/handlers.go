@@ -3,8 +3,8 @@ package proxy
 import (
 	"net/http"
 
-	"github.com/ktrubilo9/edge-proxy/internal/middleware"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/handler"
+	"github.com/ktrubilo9/tryout/internal/middleware"
+	"github.com/ktrubilo9/tryout/internal/proxy/handler"
 )
 
 // publicHandler builds the HTTP handler served on the public proxy port.
