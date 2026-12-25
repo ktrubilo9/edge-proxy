@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 )
 
 const copyBufferSize = 32 << 10

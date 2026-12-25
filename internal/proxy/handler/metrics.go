@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
 func MetricsHandler(rt *runtime.Runtime) http.HandlerFunc {

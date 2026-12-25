@@ -2,8 +2,8 @@ package handler
 
 import (
 	"fmt"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/testutil"
 	"net/http"
 	"net/http/httptest"
 	"strings"

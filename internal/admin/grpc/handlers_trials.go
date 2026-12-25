@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/trial"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/trial"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

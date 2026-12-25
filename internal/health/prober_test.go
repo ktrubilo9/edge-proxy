@@ -2,7 +2,7 @@ package health
 
 import (
 	"context"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 	"net/http"
 	"net/http/httptest"
 	"testing"

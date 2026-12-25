@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Edge Proxy, newest first. Versions follow
+Notable changes to Tryout, newest first. Versions follow
 [Semantic Versioning](https://semver.org). Before 1.0.0, a minor version may
 change configuration formats and behavior; such changes are listed under
 "Upgrading".
@@ -9,6 +9,9 @@ change configuration formats and behavior; such changes are listed under
 
 ### Upgrading from 0.1.1
 
+- **The project is now called Tryout.** It was called Edge Proxy. The repository and Go
+  module are `github.com/ktrubilo9/tryout`, and release archives start with `tryout_`.
+  The programs, metrics and configuration keep their names.
 - Path routes other than `/` that end with a trailing slash (such as `/api/`)
   and duplicate path routes on the same virtual host are now rejected by
   configuration validation instead of being silently ignored at request time.
@@ -26,9 +29,9 @@ change configuration formats and behavior; such changes are listed under
   uses the one with fewer active connections. Weight is not applied again when
   the two are compared.
 - Trials: test other backends on a share of real clients, then keep or stop
-  them, with `POST /api/trial` and related operations of the admin API. See the
-  README. The interval for the difference in error rates takes into account that
-  requests of one client are related.
+  them, with `POST /api/trial` and related operations of the admin API. See
+  `docs/trials.md`. The interval for the difference in error rates takes into
+  account that requests of one client are related.
 - A trial ends by itself if its error rate is clearly more than 5 percentage points
   above that of the current backends. `max_error_increase` changes the limit.
 - `GET /api/decisions` shows the trial and side of a request.
@@ -120,13 +123,11 @@ reliable, and the proxy can explain where it sent a request.
 
 - `adaptive` is experimental. It spreads connections less evenly than
   `least-connections`.
-- See "Current Limitations" in the README for features that are not supported
-  yet.
 
 ## [0.1.0-alpha] - 2026-07-14
 
 First public version.
 
-[0.1.1]: https://github.com/ktrubilo9/edge-proxy/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/ktrubilo9/edge-proxy/compare/v0.1.0-alpha...v0.1.0
-[0.1.0-alpha]: https://github.com/ktrubilo9/edge-proxy/releases/tag/v0.1.0-alpha
+[0.1.1]: https://github.com/ktrubilo9/tryout/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/ktrubilo9/tryout/compare/v0.1.0-alpha...v0.1.0
+[0.1.0-alpha]: https://github.com/ktrubilo9/tryout/releases/tag/v0.1.0-alpha

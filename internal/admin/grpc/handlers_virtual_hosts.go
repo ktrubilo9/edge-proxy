@@ -2,7 +2,7 @@ package grpc
 
 import (
 	"context"
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

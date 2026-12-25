@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ktrubilo9/edge-proxy/internal/api/adminpb"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/api/adminpb"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/trial"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/trial"
 )
 
 // TrialRequest describes the trial an operator asks for.

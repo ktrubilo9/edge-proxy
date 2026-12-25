@@ -2,9 +2,9 @@ package lb
 
 import (
 	"errors"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/metrics"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/metrics"
 )
 
 type LoadBalancer interface {

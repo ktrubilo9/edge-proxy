@@ -1,4 +1,4 @@
-module github.com/ktrubilo9/edge-proxy
+module github.com/ktrubilo9/tryout
 
 go 1.25.2
 

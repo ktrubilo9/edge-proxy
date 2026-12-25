@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/health"
-	runtimepkg "github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
-	"github.com/ktrubilo9/edge-proxy/internal/testutil"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/health"
+	runtimepkg "github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/testutil"
 )
 
 func TestAddEnabledBackendTriggersImmediateHealthCheckAndActivatesHealthyBackend(t *testing.T) {

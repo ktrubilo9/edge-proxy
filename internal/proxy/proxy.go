@@ -12,13 +12,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/admin/grpc"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/health"
-	"github.com/ktrubilo9/edge-proxy/internal/logger"
-	"github.com/ktrubilo9/edge-proxy/internal/metrics"
-	"github.com/ktrubilo9/edge-proxy/internal/middleware"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy/runtime"
+	"github.com/ktrubilo9/tryout/internal/admin/grpc"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/health"
+	"github.com/ktrubilo9/tryout/internal/logger"
+	"github.com/ktrubilo9/tryout/internal/metrics"
+	"github.com/ktrubilo9/tryout/internal/middleware"
+	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 
 	grpcpkg "google.golang.org/grpc"
 )

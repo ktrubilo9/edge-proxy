@@ -2,7 +2,7 @@ package runtime
 
 import (
 	"errors"
-	"github.com/ktrubilo9/edge-proxy/internal/config"
+	"github.com/ktrubilo9/tryout/internal/config"
 	"testing"
 	"time"
 )

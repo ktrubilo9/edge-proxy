@@ -534,15 +534,15 @@
               },
               {
                 "color": "orange",
-                "value": 0.1
+                "value": 100
               },
               {
                 "color": "red",
-                "value": 0.5
+                "value": 500
               }
             ]
           },
-          "unit": "s"
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -958,7 +958,7 @@
   "schemaVersion": 39,
   "style": "dark",
   "tags": [
-    "edge-proxy",
+    "tryout",
     "reverse-proxy",
     "prometheus"
   ],
@@ -971,8 +971,8 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "Edge Proxy",
-  "uid": "edge-proxy",
+  "title": "Tryout",
+  "uid": "tryout",
   "version": 1,
   "weekStart": ""
 }

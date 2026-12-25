@@ -39,9 +39,9 @@ jobs:
 
       - name: Check the built version
         run: |
-          tar -xzf release/edge-proxy_*_linux_amd64.tar.gz
+          tar -xzf release/tryout_*_linux_amd64.tar.gz
           for command in reverse-proxy admin-api; do
-            test "$(./edge-proxy_*_linux_amd64/$command -version)" = "$GITHUB_REF_NAME"
+            test "$(./tryout_*_linux_amd64/$command -version)" = "$GITHUB_REF_NAME"
           done
 
       - name: Create draft release

@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/config"
-	"github.com/ktrubilo9/edge-proxy/internal/proxy"
-	"github.com/ktrubilo9/edge-proxy/internal/version"
+	"github.com/ktrubilo9/tryout/internal/config"
+	"github.com/ktrubilo9/tryout/internal/proxy"
+	"github.com/ktrubilo9/tryout/internal/version"
 )
 
 const shutdownTimeout = 10 * time.Second

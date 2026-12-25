@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ktrubilo9/edge-proxy/internal/decision"
+	"github.com/ktrubilo9/tryout/internal/decision"
 )
 
 // traffic sends requests of both sides in random order, as they would arrive.
