@@ -25,6 +25,8 @@ change configuration formats and behavior; such changes are listed under
 - A backend that gets another URL or is enabled again no longer receives requests
   for a moment on the strength of its old health. A probe of the old URL no longer
   counts for the new one.
+- A backend that changes while it is being checked is checked again right away.
+  Before, it had to wait for the next scheduled check.
 
 ## [0.2.0] - 2026-12-26
 

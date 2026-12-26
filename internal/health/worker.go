@@ -13,6 +13,9 @@ type WorkerPool interface {
 
 type HealthCheckJob struct {
 	BackendID string
+	// Recheck asks for another check if one is already running, because the backend
+	// changed after it started.
+	Recheck bool
 }
 
 type WorkerFunc func(context.Context, HealthCheckJob)
@@ -30,8 +33,10 @@ type BoundedWorkerPool struct {
 	stopOnce  sync.Once
 	wg        sync.WaitGroup
 
-	mu      sync.Mutex
-	pending map[string]struct{}
+	mu sync.Mutex
+	// pending holds the backends with a queued or running check. The value says
+	// whether to check again once the running one ends.
+	pending map[string]bool
 	stopped bool
 }
 
@@ -48,7 +53,7 @@ func NewBoundedWorkerPool(
 		worker:  worker,
 		jobs:    make(chan HealthCheckJob, queueSize),
 		count:   workers,
-		pending: make(map[string]struct{}, queueSize),
+		pending: make(map[string]bool, queueSize),
 	}
 }
 
@@ -90,9 +95,12 @@ func (p *BoundedWorkerPool) Submit(job HealthCheckJob) bool {
 		return false
 	}
 	if _, exists := p.pending[job.BackendID]; exists {
-		return false
+		if job.Recheck {
+			p.pending[job.BackendID] = true
+		}
+		return job.Recheck
 	}
-	p.pending[job.BackendID] = struct{}{}
+	p.pending[job.BackendID] = false
 
 	select {
 	case <-p.ctx.Done():
@@ -117,14 +125,31 @@ func (p *BoundedWorkerPool) run() {
 		case <-p.ctx.Done():
 			return
 		case job := <-p.jobs:
+			p.begin(job.BackendID)
 			p.worker(p.ctx, job)
-			p.complete(job.BackendID)
+			for p.checkAgain(job.BackendID) {
+				p.worker(p.ctx, job)
+			}
 		}
 	}
 }
 
-func (p *BoundedWorkerPool) complete(backendID string) {
+// begin forgets rechecks requested while the job was queued: it starts only now,
+// so it sees the changed backend anyway.
+func (p *BoundedWorkerPool) begin(backendID string) {
 	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.pending[backendID] = false
+}
+
+// checkAgain ends a check, unless a recheck was requested in the meantime.
+func (p *BoundedWorkerPool) checkAgain(backendID string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.pending[backendID] && p.ctx.Err() == nil {
+		p.pending[backendID] = false
+		return true
+	}
 	delete(p.pending, backendID)
-	p.mu.Unlock()
+	return false
 }

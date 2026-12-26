@@ -57,6 +57,50 @@ func TestBoundedWorkerPoolLimitsConcurrencyAndDeduplicates(t *testing.T) {
 	})
 }
 
+func TestBoundedWorkerPoolRechecksChangedBackend(t *testing.T) {
+	started := make(chan string)
+	release := make(chan struct{})
+	pool := NewBoundedWorkerPool(context.Background(), 1, 2, func(_ context.Context, job HealthCheckJob) {
+		started <- job.BackendID
+		<-release
+	})
+	pool.Start()
+	t.Cleanup(pool.Stop)
+	next := func(want string) {
+		t.Helper()
+		select {
+		case got := <-started:
+			if got != want {
+				t.Fatalf("checked %q, want %q", got, want)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("%s was not checked", want)
+		}
+	}
+
+	pool.Submit(HealthCheckJob{BackendID: "running"})
+	next("running")
+	pool.Submit(HealthCheckJob{BackendID: "queued"})
+	for _, id := range []string{"running", "running", "queued"} {
+		if !pool.Submit(HealthCheckJob{BackendID: id, Recheck: true}) {
+			t.Fatalf("recheck of the %s backend was refused", id)
+		}
+	}
+
+	// Several requests during one check need a single further one. The queued check
+	// had not started yet, so it needs none.
+	release <- struct{}{}
+	next("running")
+	release <- struct{}{}
+	next("queued")
+	release <- struct{}{}
+	waitForHealthTest(t, time.Second, func() bool {
+		pool.mu.Lock()
+		defer pool.mu.Unlock()
+		return len(pool.pending) == 0
+	})
+}
+
 func TestBoundedWorkerPoolRejectsWorkWhenQueueIsFull(t *testing.T) {
 	release := make(chan struct{})
 	started := make(chan struct{})
