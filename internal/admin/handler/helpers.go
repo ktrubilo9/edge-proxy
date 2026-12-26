@@ -74,9 +74,11 @@ func clientErrorStatus(msg string) int {
 	switch {
 	case strings.Contains(lower, "not found"),
 		strings.HasPrefix(lower, "backend does not exist in config:"),
-		strings.HasPrefix(lower, "virtual host does not exist in config:"):
+		strings.HasPrefix(lower, "virtual host does not exist in config:"),
+		strings.HasPrefix(lower, "security policy does not exist in config:"):
 		return http.StatusNotFound
-	case strings.Contains(lower, "already exists"), strings.Contains(lower, "duplicate"), strings.Contains(lower, "conflict"):
+	case strings.HasPrefix(lower, "security policy is in use:"),
+		strings.Contains(lower, "already exists"), strings.Contains(lower, "duplicate"), strings.Contains(lower, "conflict"):
 		return http.StatusConflict
 	default:
 		return http.StatusBadRequest

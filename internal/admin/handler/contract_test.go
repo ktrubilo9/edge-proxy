@@ -169,6 +169,10 @@ func (f *fakeAdminClient) UpsertPolicy(_ context.Context, req *adminpb.UpsertPol
 	return fakeReply[*adminpb.BasicResponse](f, "UpsertPolicy", req)
 }
 
+func (f *fakeAdminClient) RemovePolicy(_ context.Context, req *adminpb.RemovePolicyRequest, _ ...grpc.CallOption) (*adminpb.BasicResponse, error) {
+	return fakeReply[*adminpb.BasicResponse](f, "RemovePolicy", req)
+}
+
 func (f *fakeAdminClient) GetVirtualHostSecurity(_ context.Context, req *adminpb.GetVirtualHostRequest, _ ...grpc.CallOption) (*adminpb.VirtualHostSecurityResponse, error) {
 	return fakeReply[*adminpb.VirtualHostSecurityResponse](f, "GetVirtualHostSecurity", req)
 }

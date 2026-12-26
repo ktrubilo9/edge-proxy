@@ -245,6 +245,31 @@ func (s *Service) SetVirtualHostSecurityPolicy(domain string, policyID string) e
 	})
 }
 
+// RemovePolicy removes a policy that no virtual host uses. The default policy is
+// what virtual hosts without one of their own get, so it always exists.
+func (s *Service) RemovePolicy(id string) error {
+	if id == "" {
+		return errors.New("security policy id cannot be empty")
+	}
+	if id == "default" {
+		return errors.New("the default security policy cannot be removed")
+	}
+
+	return s.update(func(next *FullConfig) error {
+		index := slices.IndexFunc(next.Security.Policies, func(p SecurityPolicy) bool { return p.Id == id })
+		if index < 0 {
+			return fmt.Errorf("security policy does not exist in config: %s", id)
+		}
+		for _, vhost := range next.VirtualHosts {
+			if vhost.SecurityPolicyID == id {
+				return fmt.Errorf("security policy is in use: %s is assigned to virtual host %s", id, vhost.Domain)
+			}
+		}
+		next.Security.Policies = slices.Delete(next.Security.Policies, index, index+1)
+		return nil
+	})
+}
+
 func (s *Service) UpsertPolicy(policy SecurityPolicy) error {
 	if policy.Id == "" {
 		return errors.New("security policy id cannot be empty")

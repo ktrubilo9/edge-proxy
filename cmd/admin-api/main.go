@@ -99,6 +99,7 @@ func run(ctx context.Context) error {
 	mux.HandleFunc("PUT /api/vhost/{domain}/security", handler.HandleSecurityConfigUpdate(proxyClient))
 	mux.HandleFunc("GET /api/security/policies", handler.HandlePoliciesList(proxyClient))
 	mux.HandleFunc("PUT /api/security/policies/{id}", handler.HandlePolicyUpsert(proxyClient))
+	mux.HandleFunc("DELETE /api/security/policies/{id}", handler.HandlePolicyDelete(proxyClient))
 
 	// Proxy settings
 	mux.HandleFunc("GET /api/config/server", handler.HandleServerConfig(proxyClient))

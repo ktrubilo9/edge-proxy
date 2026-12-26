@@ -563,6 +563,12 @@ func (rt *Runtime) SetVirtualHostSecurityPolicy(domain string, policyID string) 
 	})
 }
 
+func (rt *Runtime) RemovePolicy(id string) error {
+	return rt.applyUpdate(func() error {
+		return rt.Config.RemovePolicy(id)
+	})
+}
+
 func (rt *Runtime) UpsertPolicy(policy config.SecurityPolicy) error {
 	return rt.applyUpdate(func() error {
 		return rt.Config.UpsertPolicy(policy)

@@ -474,6 +474,27 @@ paths:
           $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
+    delete:
+      tags: [Security policies]
+      operationId: deleteSecurityPolicy
+      summary: Delete a security policy
+      description: |
+        Deletes a policy that no virtual host uses. If one does, the request is
+        refused with `409` and the message names a virtual host that uses it. The
+        `default` policy cannot be deleted.
+      responses:
+        "200":
+          $ref: "#/components/responses/MutationSucceeded"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "409":
+          $ref: "#/components/responses/ResourceConflict"
+        "500":
+          $ref: "#/components/responses/InternalError"
   /api/config/server:
     get:
       tags: [Runtime configuration]
@@ -821,13 +842,13 @@ components:
             type: string
           example: "Invalid request body: unexpected EOF\n"
     ResourceNotFound:
-      description: The requested backend, virtual host, route or trial does not exist.
+      description: The requested backend, virtual host, security policy, route or trial does not exist.
       content:
         text/plain:
           schema:
             type: string
     ResourceConflict:
-      description: The requested change conflicts with an existing backend or virtual host.
+      description: The requested change conflicts with an existing backend, virtual host or policy assignment.
       content:
         text/plain:
           schema:
