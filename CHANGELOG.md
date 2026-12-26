@@ -7,6 +7,15 @@ change configuration formats and behavior; such changes are listed under
 
 ## [Unreleased]
 
+### Upgrading from 0.2.0
+
+- Remove `async` and `buffer_size` from `logging` in the configuration file. They
+  no longer exist, and the proxy does not start with unknown settings. Check your
+  file with `reverse-proxy -check-config`.
+- Log lines have a new format, `time=... level=... msg="..." key=value`, and some
+  fields of request entries changed: the backend is always called `backend`, the
+  status `status`, the time `duration_ms` and an error `error`.
+
 ### Added
 
 - `DELETE /api/security/policies/{id}` removes a security policy that no virtual
@@ -16,6 +25,8 @@ change configuration formats and behavior; such changes are listed under
 
 ### Changed
 
+- The proxy logs with `log/slog`. Entries are no longer dropped under load, and
+  values chosen by a client cannot add fields to an entry.
 - Request logs no longer contain the path of a request, as it can hold secrets
   such as password reset tokens. The `path` field is gone; `path_route` still
   names the configured route.

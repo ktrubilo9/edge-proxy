@@ -43,9 +43,6 @@ func ApplyDefaults(fullConfig *FullConfig) {
 	if fullConfig.Logging.Level == "" {
 		fullConfig.Logging.Level = "info"
 	}
-	if fullConfig.Logging.BufferSize == 0 {
-		fullConfig.Logging.BufferSize = 4096
-	}
 }
 
 func ensureDefaultSecurityPolicy(fullConfig *FullConfig) {

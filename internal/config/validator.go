@@ -110,10 +110,6 @@ func ValidateConfig(cfg *FullConfig) error {
 		add(fmt.Errorf("at least one backend must be enabled"))
 	}
 
-	if cfg.Logging.BufferSize < 0 {
-		add(fmt.Errorf("logging buffer size cannot be negative"))
-	}
-
 	if cfg.Logging.Level != "" {
 		switch strings.ToLower(cfg.Logging.Level) {
 		case "debug", "info", "warn", "error":

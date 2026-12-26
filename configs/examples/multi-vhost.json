@@ -91,9 +91,7 @@
   },
   "logging": {
     "enabled": true,
-    "level": "info",
-    "async": true,
-    "buffer_size": 65536
+    "level": "info"
   },
   "virtual_hosts": [
     {
