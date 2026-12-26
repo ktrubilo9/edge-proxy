@@ -185,7 +185,9 @@ func TestProbeOfOldURLDoesNotVouchForNewOne(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer oldServer.Close()
+	var newProbes atomic.Int32
 	newServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		newProbes.Add(1)
 		w.WriteHeader(http.StatusServiceUnavailable)
 	}))
 	defer newServer.Close()
@@ -207,6 +209,8 @@ func TestProbeOfOldURLDoesNotVouchForNewOne(t *testing.T) {
 	}
 
 	waitFor(t, 2*time.Second, oldStatus.IsActive)
+	// The regular schedule is a minute away, so this is the immediate check.
+	waitFor(t, 2*time.Second, func() bool { return newProbes.Load() > 0 })
 	if newStatus.IsActive() {
 		t.Fatal("the new URL counts as healthy because the old one answered")
 	}

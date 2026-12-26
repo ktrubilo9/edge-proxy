@@ -135,7 +135,8 @@ func (hm *HealthManager) runLoop(
 	}
 }
 
-// CheckBackend performs an immediate health check for a specific backend.
+// CheckBackend checks a new or changed backend without waiting for the schedule.
+// If a check of its earlier settings is still running, the new one follows it.
 func (hm *HealthManager) CheckBackend(backendID string) {
 	hm.mu.RLock()
 
@@ -147,9 +148,7 @@ func (hm *HealthManager) CheckBackend(backendID string) {
 	workers := hm.workers
 	hm.mu.RUnlock()
 
-	_ = workers.Submit(HealthCheckJob{
-		BackendID: backendID,
-	})
+	_ = workers.Submit(HealthCheckJob{BackendID: backendID, Recheck: true})
 }
 
 // processJob processes a single health check job.
