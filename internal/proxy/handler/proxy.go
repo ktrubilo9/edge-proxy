@@ -38,7 +38,6 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		state.Metrics.HTTP.RecordMethod(r.Method)
 		current := state.State()
 		snapshot := current.Snapshot
-		originalPath := r.URL.Path
 		requestID := ensureRequestID(w, r)
 
 		host := config.NormalizeHost(r.Host)
@@ -266,7 +265,7 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		// Latency is the time until the backend's headers arrived. Including the
 		// body would make backends that serve large files look slow.
 		state.Metrics.RecordRequestEnd(backend.URL, latencyMs, resp.StatusCode >= http.StatusInternalServerError, int32(resp.StatusCode))
-		logger.LogRequest(start, "", r.Method, originalPath, resp.StatusCode, backend.URL, duration, "", fields)
+		logger.LogRequest(start, "", r.Method, resp.StatusCode, backend.URL, duration, "", fields)
 	}
 }
 
@@ -395,14 +394,17 @@ func executeProxyRequest(
 		// a successful retry would hide the failure from the load balancer.
 		state.Metrics.RecordBackendResult(backend.URL, durationMs(latency), true, http.StatusBadGateway)
 
-		logger.Warn("Retrying request on alternate backend", map[string]interface{}{
+		fields := map[string]interface{}{
 			"request_id":     requestID,
 			"failed_backend": backend.URL,
 			"host":           host,
-			"path":           original.URL.Path,
 			"method":         original.Method,
 			"error":          err.Error(),
-		})
+		}
+		if pathRoute != nil {
+			fields["path_route"] = pathRoute.Path
+		}
+		logger.Warn("Retrying request on alternate backend", fields)
 	}
 
 	return nil, lastBackend, latency, lastErr
