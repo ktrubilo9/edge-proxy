@@ -115,7 +115,7 @@ There is no TLS or WebSocket support yet, so put it
 | Version | Goal |
 | --- | --- |
 | 0.1 | Forward requests reliably and explain every routing decision |
-| 0.2 (in progress) | Try a routing change on a small share of real traffic |
+| 0.2 (current) | Try a routing change on a small share of real traffic |
 | 0.3 | Keep or undo the change automatically, based on its results |
 | 0.4 | Show that this works, with published benchmarks and failure tests |
 

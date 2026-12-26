@@ -5,7 +5,7 @@ Notable changes to Tryout, newest first. Versions follow
 change configuration formats and behavior; such changes are listed under
 "Upgrading".
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-26
 
 ### Upgrading from 0.1.1
 
@@ -44,6 +44,8 @@ change configuration formats and behavior; such changes are listed under
 - Saving the configuration flushes the temporary file to disk before replacing
   the old file, so after a power cut the file holds either the old or the new
   configuration. A failed save no longer leaves the temporary file behind.
+- The Grafana dashboard shows backend latency in milliseconds. It was labelled as
+  seconds before.
 
 ## [0.1.1] - 2026-12-14
 
@@ -128,6 +130,7 @@ reliable, and the proxy can explain where it sent a request.
 
 First public version.
 
+[0.2.0]: https://github.com/ktrubilo9/tryout/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ktrubilo9/tryout/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ktrubilo9/tryout/compare/v0.1.0-alpha...v0.1.0
 [0.1.0-alpha]: https://github.com/ktrubilo9/tryout/releases/tag/v0.1.0-alpha
