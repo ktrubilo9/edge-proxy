@@ -72,18 +72,22 @@ curl -H "Host: app.example.local" http://localhost:8080/
 ## How it works
 
 ```mermaid
-flowchart LR
-    Client["Client"] --> Proxy["Reverse proxy"]
-    Admin["Admin HTTP API"] --> GRPC["Authenticated gRPC control plane"]
-    GRPC --> Runtime["Atomic runtime state"]
-    Runtime --> Proxy
-    Proxy --> LB["Load balancer"]
-    LB --> A["Backend A"]
-    LB --> B["Backend B"]
-    Health["Health checker"] --> A
-    Health --> B
-    Proxy --> Metrics["Prometheus metrics"]
-    Metrics --> Grafana["Grafana"]
+flowchart TB
+    Clients(["Clients"])
+    You(["You"]) --> Admin["admin-api"]
+
+    subgraph Proxy["reverse-proxy"]
+        Route["Rate limit<br/>and routing"] --> Trial["Trial:<br/>pick a version"]
+        Trial --> LB["Load balancer"]
+        Config["Configuration"] -.-> Route
+        Health["Health checks"] -.-> LB
+    end
+
+    Clients --> Route
+    Admin -- "gRPC" --> Config
+    LB -- "most clients" --> Current["Current version"]
+    LB -- "small share" --> New["New version"]
+    New -. "too many errors:<br/>trial stops" .-> Trial
 ```
 
 The idea I like most here: every request works with one unchanging snapshot of the
