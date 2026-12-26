@@ -4,10 +4,10 @@ import (
 	"github.com/ktrubilo9/tryout/internal/config"
 	"github.com/ktrubilo9/tryout/internal/decision"
 	"github.com/ktrubilo9/tryout/internal/lb"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/metrics"
 	"github.com/ktrubilo9/tryout/internal/trial"
 	"github.com/ktrubilo9/tryout/internal/view"
+	"log/slog"
 	"net"
 	"net/http"
 	"sync"
@@ -317,12 +317,12 @@ func (rt *Runtime) buildRuntimeState(previous *RuntimeState, snapshot *config.Sn
 func buildHTTPClient(snapshot *config.Snapshot) *http.Client {
 	t := snapshot.Raw.Timeouts
 
-	logger.Debug("Rebuilding HTTP client", map[string]interface{}{
-		"connect_timeout_ms":    t.ConnectTimeoutMs,
-		"response_timeout_ms":   t.ResponseTimeoutMs,
-		"keep_alive_timeout_ms": t.KeepAliveTimeoutMs,
-		"idle_conn_timeout_ms":  t.IdleConnTimeoutMs,
-	})
+	slog.Debug("Rebuilding HTTP client",
+		"connect_timeout_ms", t.ConnectTimeoutMs,
+		"response_timeout_ms", t.ResponseTimeoutMs,
+		"keep_alive_timeout_ms", t.KeepAliveTimeoutMs,
+		"idle_conn_timeout_ms", t.IdleConnTimeoutMs,
+	)
 
 	transport := &http.Transport{
 		MaxIdleConns:        10000,

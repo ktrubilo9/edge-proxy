@@ -3,8 +3,8 @@ package lb
 import (
 	"errors"
 	"github.com/ktrubilo9/tryout/internal/config"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/metrics"
+	"log/slog"
 )
 
 type LoadBalancer interface {
@@ -22,9 +22,9 @@ func GetLoadBalancer(strategy string, m *metrics.Metrics) LoadBalancer {
 	case "random-two":
 		return NewRandomTwo(m)
 	default:
-		logger.Warn("Unknown load balancing strategy, defaulting to least-connections", map[string]interface{}{
-			"strategy": strategy,
-		})
+		slog.Warn("Unknown load balancing strategy, defaulting to least-connections",
+			"strategy", strategy,
+		)
 		return NewLeastConnections(m)
 	}
 }

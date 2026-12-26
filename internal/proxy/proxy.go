@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -57,8 +58,8 @@ func NewProxy(configPath string) *Proxy {
 		log.Fatal("Failed to load config: ", err)
 	}
 
-	if err := logger.Init(&rt.Config.Snapshot().Raw.Logging); err != nil {
-		log.Printf("Failed to initialize logger: %v", err)
+	if err := logger.Setup(rt.Config.Snapshot().Raw.Logging, os.Stdout); err != nil {
+		log.Fatal("Failed to set up logging: ", err)
 	}
 
 	proxy := &Proxy{
@@ -131,25 +132,25 @@ func (p *Proxy) Start() error {
 		MaxHeaderBytes:    64 << 10,
 	}
 
-	logger.Info("Proxy started", map[string]interface{}{
-		"port":        port,
-		"config_path": p.ConfigPath,
-	})
+	slog.Info("Proxy started",
+		"port", port,
+		"config_path", p.ConfigPath,
+	)
 	go func() {
 		if serveErr := grpc.ServeAdminGRPC(p.adminGRPCServer, p.adminListener); serveErr != nil {
-			logger.Error("Failed to serve admin gRPC server", map[string]interface{}{
-				"error": serveErr.Error(),
-			})
+			slog.Error("Failed to serve admin gRPC server",
+				"error", serveErr,
+			)
 		}
 	}()
 	go func() {
-		logger.Info("Operational server started", map[string]interface{}{
-			"address": p.opsListener.Addr().String(),
-		})
+		slog.Info("Operational server started",
+			"address", p.opsListener.Addr().String(),
+		)
 		if serveErr := p.opsSrv.Serve(p.opsListener); serveErr != nil && !errors.Is(serveErr, http.ErrServerClosed) {
-			logger.Error("Failed to serve operational endpoints", map[string]interface{}{
-				"error": serveErr.Error(),
-			})
+			slog.Error("Failed to serve operational endpoints",
+				"error", serveErr,
+			)
 		}
 	}()
 
@@ -193,7 +194,6 @@ func (p *Proxy) Stop(ctx context.Context) error {
 				shutdownErr = err
 			}
 		}
-		logger.Stop()
 	})
 
 	return shutdownErr

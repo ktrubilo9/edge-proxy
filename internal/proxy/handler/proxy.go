@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -16,7 +17,6 @@ import (
 	"github.com/ktrubilo9/tryout/internal/config"
 	"github.com/ktrubilo9/tryout/internal/decision"
 	"github.com/ktrubilo9/tryout/internal/lb"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
@@ -41,6 +41,11 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		requestID := ensureRequestID(w, r)
 
 		host := config.NormalizeHost(r.Host)
+		attrs := []slog.Attr{
+			slog.String("request_id", requestID),
+			slog.String("method", r.Method),
+			slog.String("host", host),
+		}
 
 		var targetBackends []string
 		var pathRoute *config.PathRoute
@@ -65,26 +70,17 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 			}
 		}
 
-		logAndReturn := func(statusCode int, responseMsg string, backendURL string, fields map[string]interface{}, err error) {
-			duration := time.Since(start)
-			if fields == nil {
-				fields = make(map[string]interface{})
-			}
-			fields["host"] = host
-			fields["duration_ms"] = duration.Milliseconds()
+		// logRequest adds what is known only at the end of a request. The path is
+		// left out on purpose: it can contain secrets, such as password reset
+		// tokens. The configured route is logged instead.
+		logRequest := func(level slog.Level, msg string, statusCode int) {
+			attrs = append(attrs, slog.Int("status", statusCode), slog.Float64("duration_ms", durationMs(time.Since(start))))
+			slog.LogAttrs(r.Context(), level, msg, attrs...)
+		}
 
-			fields["status_code"] = statusCode
-			fields["backend_url"] = backendURL
-			fields["response_message"] = responseMsg
-			fields["error_message"] = err
-			if statusCode >= 500 {
-				logger.Error("Proxy request failed with 5xx", fields)
-			} else if statusCode >= 400 {
-				logger.Warn("Proxy request failed with 4xx", fields)
-			} else {
-				logger.Info("Proxy request succeeded", fields)
-			}
-
+		fail := func(statusCode int, responseMsg string) {
+			attrs = append(attrs, slog.String("response_message", responseMsg))
+			logRequest(statusLevel(statusCode), "HTTP request failed", statusCode)
 			state.Metrics.HTTP.RecordStatusCode(statusCode)
 			http.Error(w, responseMsg, statusCode)
 		}
@@ -92,7 +88,7 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		// reject answers requests that never reached a backend.
 		reject := func(statusCode int, responseMsg string) {
 			state.Metrics.RecordRejectedRequest()
-			logAndReturn(statusCode, responseMsg, "", nil, nil)
+			fail(statusCode, responseMsg)
 		}
 
 		if isUpgradeRequest(r.Header) {
@@ -151,13 +147,9 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 			state.Metrics.RecordRequestSize(requestSize)
 		}
 
-		fields := make(map[string]interface{})
-		fields["host"] = host
-		fields["request_id"] = requestID
-		fields["request_size"] = requestSize
+		attrs = append(attrs, slog.Int64("request_size", requestSize))
 		if pathRoute != nil {
-			fields["path_route"] = pathRoute.Path
-			fields["strip_prefix"] = pathRoute.StripPrefix
+			attrs = append(attrs, slog.String("path_route", pathRoute.Path), slog.Bool("strip_prefix", pathRoute.StripPrefix))
 		}
 
 		var upload *clientBody
@@ -172,41 +164,39 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		if upload != nil {
 			upload.closeUnfinishedUpload(w.Header())
 		}
-		duration := time.Since(start)
-		fields["duration_ms"] = duration.Milliseconds()
 		latencyMs := durationMs(latency)
+		if backend != nil {
+			attrs = append(attrs, slog.String("backend", backend.URL))
+		}
 
 		if errors.Is(err, errClientGone) {
-			fields["error_type"] = "client_closed"
-			fields["error_details"] = err.Error()
+			attrs = append(attrs, slog.String("error_type", "client_closed"), slog.Any("error", err))
 			if backend != nil {
-				fields["attempted_backend"] = backend.URL
 				state.Metrics.RecordRequestCanceled(backend.URL)
 			}
-			logAndReturn(statusClientClosedRequest, "Client closed request", "", fields, err)
+			fail(statusClientClosedRequest, "Client closed request")
 			return
 		}
 		if err != nil {
 			statusCode := http.StatusBadGateway
 			responseMessage := "Backend error"
-			fields["error_type"] = "upstream_request"
+			errorType := "upstream_request"
 			if errors.Is(err, lb.ErrNoAvailableBackend) {
 				statusCode = http.StatusServiceUnavailable
 				responseMessage = "No available backend"
-				fields["error_type"] = "backend_selection"
+				errorType = "backend_selection"
 			}
-			fields["error_details"] = err.Error()
+			attrs = append(attrs, slog.String("error_type", errorType), slog.Any("error", err))
 			var netErr net.Error
 			if errors.As(err, &netErr) {
-				fields["timeout"] = netErr.Timeout()
+				attrs = append(attrs, slog.Bool("timeout", netErr.Timeout()))
 			}
 			if backend != nil {
-				fields["attempted_backend"] = backend.URL
 				state.Metrics.RecordRequestEnd(backend.URL, latencyMs, true, int32(statusCode))
 			} else {
 				state.Metrics.RecordRejectedRequest()
 			}
-			logAndReturn(statusCode, responseMessage, "", fields, err)
+			fail(statusCode, responseMessage)
 			return
 		}
 		defer func() {
@@ -232,27 +222,21 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		w.WriteHeader(resp.StatusCode)
 
 		responseSize, readErr, writeErr := copyResponse(w, resp)
-		fields["backend_latency_ms"] = latency.Milliseconds()
-		duration = time.Since(start)
-		fields["duration_ms"] = duration.Milliseconds()
 		state.Metrics.RecordResponseSize(responseSize)
-		fields["response_size"] = responseSize
-		fields["status"] = resp.StatusCode
-		fields["backend_url"] = backend.URL
+		attrs = append(attrs, slog.Float64("backend_latency_ms", latencyMs), slog.Int64("response_size", responseSize))
 
 		if writeErr != nil || (readErr != nil && r.Context().Err() != nil) {
-			fields["error_type"] = "client_closed"
+			attrs = append(attrs, slog.String("error_type", "client_closed"))
 			trialReq.clientLeft()
 			state.Metrics.RecordRequestCanceled(backend.URL)
-			logger.Info("Client disconnected before the response was complete", fields)
+			logRequest(slog.LevelInfo, "Client disconnected before the response was complete", resp.StatusCode)
 			return
 		}
 		if readErr != nil {
-			fields["error_type"] = "upstream_body"
-			fields["error"] = readErr.Error()
+			attrs = append(attrs, slog.String("error_type", "upstream_body"), slog.Any("error", readErr))
 			trialReq.bodyBroken()
 			state.Metrics.RecordRequestEnd(backend.URL, latencyMs, true, http.StatusBadGateway)
-			logger.Error("Backend response ended early after headers were sent", fields)
+			logRequest(slog.LevelError, "Backend response ended early after headers were sent", resp.StatusCode)
 			// The status line is already on the wire. Returning normally would
 			// end the response cleanly and pass truncated data off as complete,
 			// so drop the connection instead.
@@ -265,7 +249,18 @@ func ProxyHandler(state *runtime.Runtime) http.HandlerFunc {
 		// Latency is the time until the backend's headers arrived. Including the
 		// body would make backends that serve large files look slow.
 		state.Metrics.RecordRequestEnd(backend.URL, latencyMs, resp.StatusCode >= http.StatusInternalServerError, int32(resp.StatusCode))
-		logger.LogRequest(start, "", r.Method, resp.StatusCode, backend.URL, duration, "", fields)
+		logRequest(statusLevel(resp.StatusCode), "HTTP request", resp.StatusCode)
+	}
+}
+
+func statusLevel(statusCode int) slog.Level {
+	switch {
+	case statusCode >= 500:
+		return slog.LevelError
+	case statusCode >= 400:
+		return slog.LevelWarn
+	default:
+		return slog.LevelInfo
 	}
 }
 
@@ -394,17 +389,18 @@ func executeProxyRequest(
 		// a successful retry would hide the failure from the load balancer.
 		state.Metrics.RecordBackendResult(backend.URL, durationMs(latency), true, http.StatusBadGateway)
 
-		fields := map[string]interface{}{
-			"request_id":     requestID,
-			"failed_backend": backend.URL,
-			"host":           host,
-			"method":         original.Method,
-			"error":          err.Error(),
+		// Without the path, like the entry of the whole request.
+		attrs := []slog.Attr{
+			slog.String("request_id", requestID),
+			slog.String("method", original.Method),
+			slog.String("host", host),
+			slog.String("failed_backend", backend.URL),
+			slog.Any("error", err),
 		}
 		if pathRoute != nil {
-			fields["path_route"] = pathRoute.Path
+			attrs = append(attrs, slog.String("path_route", pathRoute.Path))
 		}
-		logger.Warn("Retrying request on alternate backend", fields)
+		slog.LogAttrs(original.Context(), slog.LevelWarn, "Retrying request on alternate backend", attrs...)
 	}
 
 	return nil, lastBackend, latency, lastErr
@@ -533,10 +529,10 @@ func recordPassiveHealth(
 		return
 	}
 	if status.ApplyPassiveResult(healthy, resultErr, healthCfg.Thresholds, time.Now()) {
-		logger.Info("Passive health changed backend status", map[string]interface{}{
-			"backend": backend.URL,
-			"healthy": healthy,
-		})
+		slog.Info("Passive health changed backend status",
+			"backend", backend.URL,
+			"healthy", healthy,
+		)
 	}
 }
 

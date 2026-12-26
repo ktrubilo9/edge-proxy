@@ -3,8 +3,8 @@ package handler
 import (
 	"encoding/json"
 	"github.com/ktrubilo9/tryout/internal/health"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"log/slog"
 	"net/http"
 )
 
@@ -20,19 +20,19 @@ func PublicHealthHandler(rt *runtime.Runtime) http.HandlerFunc {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(statusCode)
 		if err := json.NewEncoder(w).Encode(map[string]string{"status": status}); err != nil {
-			logger.Error("Failed to encode public health response", map[string]interface{}{
-				"error": err.Error(),
-			})
+			slog.Error("Failed to encode public health response",
+				"error", err,
+			)
 		}
 	}
 }
 
 func HealthHandler(rt *runtime.Runtime) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		logger.Debug("Health endpoint accessed", map[string]interface{}{
-			"remote_addr": r.RemoteAddr,
-			"user_agent":  r.UserAgent(),
-		})
+		slog.Debug("Health endpoint accessed",
+			"remote_addr", r.RemoteAddr,
+			"user_agent", r.UserAgent(),
+		)
 
 		current := rt.State()
 		backends := current.Backends()
@@ -77,22 +77,22 @@ func HealthHandler(rt *runtime.Runtime) http.HandlerFunc {
 		if activeCount == 0 {
 			response.Status = "unhealthy"
 			w.WriteHeader(http.StatusServiceUnavailable)
-			logger.Warn("Health check reports unhealthy", map[string]interface{}{
-				"active_backends": activeCount,
-				"total_backends":  len(backends),
-			})
+			slog.Warn("Health check reports unhealthy",
+				"active_backends", activeCount,
+				"total_backends", len(backends),
+			)
 		} else {
 			w.WriteHeader(http.StatusOK)
-			logger.Debug("Health check reports healthy", map[string]interface{}{
-				"active_backends": activeCount,
-				"total_backends":  len(backends),
-			})
+			slog.Debug("Health check reports healthy",
+				"active_backends", activeCount,
+				"total_backends", len(backends),
+			)
 		}
 
 		if err := json.NewEncoder(w).Encode(response); err != nil {
-			logger.Error("Failed to encode health response", map[string]interface{}{
-				"error": err.Error(),
-			})
+			slog.Error("Failed to encode health response",
+				"error", err,
+			)
 			http.Error(w, "Failed to encode health response", http.StatusInternalServerError)
 		}
 	}

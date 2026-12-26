@@ -3,11 +3,11 @@ package runtime
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"time"
 
 	"github.com/ktrubilo9/tryout/internal/config"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/trial"
 )
 
@@ -67,7 +67,7 @@ func (rt *Runtime) StartTrial(req TrialRequest) (*trial.Run, error) {
 	next := *previous
 	next.Trial = run
 	rt.state.Store(&next)
-	logger.Info("Trial started", trialFields(run))
+	slog.Info("Trial started", trialFields(run)...)
 	return run, nil
 }
 
@@ -95,7 +95,7 @@ func (rt *Runtime) KeepTrial(id string) error {
 		// Before the new configuration is published, so that applyUpdate does not
 		// take it for a change made by someone else.
 		run.Finish(trial.Kept, now)
-		logger.Info("Trial kept", trialFields(run))
+		slog.Info("Trial kept", trialFields(run)...)
 		return nil
 	})
 }
@@ -117,7 +117,7 @@ func (rt *Runtime) StopTrial(id string) error {
 	if !run.Finish(trial.Stopped, now) {
 		return fmt.Errorf("trial has already ended: %s", run.Ended(now).Reason)
 	}
-	logger.Info("Trial stopped", trialFields(run))
+	slog.Info("Trial stopped", trialFields(run)...)
 	return nil
 }
 
@@ -152,7 +152,7 @@ func endOutdatedTrial(run *trial.Run, previous, next *config.Snapshot) {
 	now := time.Now()
 	run.Ended(now) // an expired trial ended because of that
 	if run.Finish(trial.ConfigChanged, now) {
-		logger.Info("Trial ended by a configuration change", trialFields(run))
+		slog.Info("Trial ended by a configuration change", trialFields(run)...)
 	}
 }
 
@@ -203,12 +203,12 @@ func routeBackends(vhost *config.VirtualHost, domain, path string) ([]string, er
 	return nil, fmt.Errorf("path route not found: %s", path)
 }
 
-func trialFields(run *trial.Run) map[string]interface{} {
-	return map[string]interface{}{
-		"trial":         run.ID,
-		"host":          run.Domain,
-		"path_route":    run.Path,
-		"backends":      run.TrialBackendIDs,
-		"share_percent": run.SharePercent,
+func trialFields(run *trial.Run) []any {
+	return []any{
+		"trial", run.ID,
+		"host", run.Domain,
+		"path_route", run.Path,
+		"backends", run.TrialBackendIDs,
+		"share_percent", run.SharePercent,
 	}
 }

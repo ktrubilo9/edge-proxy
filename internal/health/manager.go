@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"github.com/ktrubilo9/tryout/internal/config"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/metrics"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"log/slog"
 	"sync"
 	"time"
 )
@@ -44,7 +44,7 @@ func (hm *HealthManager) Start() error {
 	hm.started = true
 	if !cfg.Enabled {
 		hm.mu.Unlock()
-		logger.Info("Health manager is disabled", nil)
+		slog.Info("Health manager is disabled")
 		return nil
 	}
 
@@ -55,13 +55,13 @@ func (hm *HealthManager) Start() error {
 	hm.workers = workers
 	hm.mu.Unlock()
 
-	logger.Info("Health manager started", map[string]interface{}{
-		"interval_ms":         cfg.Schedule.IntervalMs,
-		"timeout_ms":          cfg.Probe.TimeoutMs,
-		"healthy_threshold":   cfg.Thresholds.Healthy,
-		"unhealthy_threshold": cfg.Thresholds.Unhealthy,
-		"path":                cfg.Probe.Path,
-	})
+	slog.Info("Health manager started",
+		"interval_ms", cfg.Schedule.IntervalMs,
+		"timeout_ms", cfg.Probe.TimeoutMs,
+		"healthy_threshold", cfg.Thresholds.Healthy,
+		"unhealthy_threshold", cfg.Thresholds.Unhealthy,
+		"path", cfg.Probe.Path,
+	)
 
 	go hm.runLoop(ctx, scheduler, workers, cfg)
 
@@ -98,7 +98,7 @@ func (hm *HealthManager) Stop() {
 		prober.CloseIdleConnections()
 	}
 
-	logger.Info("Health manager stopped", nil)
+	slog.Info("Health manager stopped")
 }
 
 // Main health checking loop
@@ -123,9 +123,9 @@ func (hm *HealthManager) runLoop(
 			if !workers.Submit(HealthCheckJob{
 				BackendID: backend.Id,
 			}) {
-				logger.Debug("Health check was already pending or the queue was full", map[string]interface{}{
-					"backend_id": backend.Id,
-				})
+				slog.Debug("Health check was already pending or the queue was full",
+					"backend_id", backend.Id,
+				)
 			}
 		}
 
@@ -185,11 +185,11 @@ func (hm *HealthManager) processJob(
 
 	if changed {
 		snap := status.Snapshot()
-		logger.Info("Backend status changed", map[string]interface{}{
-			"backend":  backend.URL,
-			"status":   logStatus(snap.HealthState),
-			"last_err": snap.LastError,
-		})
+		slog.Info("Backend status changed",
+			"backend", backend.URL,
+			"status", logStatus(snap.HealthState),
+			"last_err", snap.LastError,
+		)
 	}
 }
 
