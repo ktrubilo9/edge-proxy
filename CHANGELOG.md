@@ -5,6 +5,27 @@ Notable changes to Tryout, newest first. Versions follow
 change configuration formats and behavior; such changes are listed under
 "Upgrading".
 
+## [Unreleased]
+
+### Added
+
+- `DELETE /api/security/policies/{id}` removes a security policy that no virtual
+  host uses. The `default` policy cannot be removed.
+- Prometheus shows the requests and errors of both sides of a trial, and the
+  Grafana dashboard compares them. See "Metrics" in `docs/configuration.md`.
+
+### Changed
+
+- Request logs no longer contain the path of a request, as it can hold secrets
+  such as password reset tokens. The `path` field is gone; `path_route` still
+  names the configured route.
+
+### Fixed
+
+- A backend that gets another URL or is enabled again no longer receives requests
+  for a moment on the strength of its old health. A probe of the old URL no longer
+  counts for the new one.
+
 ## [0.2.0] - 2026-12-26
 
 ### Upgrading from 0.1.1
@@ -130,6 +151,7 @@ reliable, and the proxy can explain where it sent a request.
 
 First public version.
 
+[Unreleased]: https://github.com/ktrubilo9/tryout/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/ktrubilo9/tryout/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ktrubilo9/tryout/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ktrubilo9/tryout/compare/v0.1.0-alpha...v0.1.0
