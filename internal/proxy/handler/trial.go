@@ -1,13 +1,13 @@
 package handler
 
 import (
+	"log/slog"
 	"net"
 	"net/http"
 	"time"
 
 	"github.com/ktrubilo9/tryout/internal/config"
 	"github.com/ktrubilo9/tryout/internal/decision"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 	"github.com/ktrubilo9/tryout/internal/trial"
 )
@@ -76,12 +76,12 @@ func (t *trialRequest) record() {
 		return
 	}
 	if reason := t.run.Record(t.assignment, *t.observation, time.Now()); reason != "" {
-		logger.Warn("Trial ended by itself", map[string]interface{}{
-			"trial":         t.run.ID,
-			"reason":        reason,
-			"host":          t.run.Domain,
-			"share_percent": t.run.SharePercent,
-		})
+		slog.Warn("Trial ended by itself",
+			"trial", t.run.ID,
+			"reason", reason,
+			"host", t.run.Domain,
+			"share_percent", t.run.SharePercent,
+		)
 	}
 }
 

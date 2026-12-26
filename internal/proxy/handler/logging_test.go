@@ -1,45 +1,35 @@
 package handler
 
 import (
+	"bytes"
 	"io"
+	"log/slog"
 	"net/http"
-	"os"
-	"os/exec"
 	"strings"
 	"testing"
 
 	"github.com/ktrubilo9/tryout/internal/config"
-	"github.com/ktrubilo9/tryout/internal/logger"
 )
 
-const logTestChild = "TRYOUT_LOG_TEST_CHILD"
-
-// Paths and queries can contain secrets, such as password reset tokens. The logger
-// is global and can be set up only once, so the requests run in a process of their
-// own that logs to its standard output.
+// Paths and queries can contain secrets, such as password reset tokens.
 func TestLogsNameRouteButNotRequestPath(t *testing.T) {
-	if os.Getenv(logTestChild) != "" {
-		sendRequestsWithSecrets(t)
-		return
-	}
+	previous := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(previous) })
+	var output bytes.Buffer
+	slog.SetDefault(slog.New(slog.NewTextHandler(&output, &slog.HandlerOptions{Level: slog.LevelDebug})))
 
-	child := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$")
-	child.Env = append(os.Environ(), logTestChild+"=1")
-	output, err := child.CombinedOutput()
-	if err != nil {
-		t.Fatalf("child process: %v\n%s", err, output)
-	}
+	sendRequestsWithSecrets(t)
 
-	logs := string(output)
-	for _, message := range []string{
-		"HTTP request",
-		"Retrying request on alternate backend",
-		"Proxy request failed with 5xx",
-		"Proxy request failed with 4xx",
-		"Backend response ended early",
+	logs := output.String()
+	for _, entry := range []string{
+		`level=INFO msg="HTTP request" `,
+		`level=WARN msg="Retrying request on alternate backend" `,
+		`level=ERROR msg="HTTP request failed" `,
+		`level=WARN msg="HTTP request failed" `,
+		`level=ERROR msg="Backend response ended early after headers were sent" `,
 	} {
-		if !strings.Contains(logs, message) {
-			t.Errorf("no log entry %q, so this test does not cover it", message)
+		if !strings.Contains(logs, entry) {
+			t.Errorf("no log entry %s, so this test does not cover it", entry)
 		}
 	}
 	if !strings.Contains(logs, "path_route=/account") {
@@ -53,10 +43,6 @@ func TestLogsNameRouteButNotRequestPath(t *testing.T) {
 }
 
 func sendRequestsWithSecrets(t *testing.T) {
-	if err := logger.Init(&config.LoggingConfig{Enabled: true, Level: "debug"}); err != nil {
-		t.Fatal(err)
-	}
-
 	working := startBackend(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Break") != "" {
 			w.Header().Set("Content-Length", "100")
@@ -97,4 +83,7 @@ func sendRequestsWithSecrets(t *testing.T) {
 	send(http.MethodPost, "app.local", nil)    // cannot be retried, so it fails
 	send(http.MethodGet, "unknown.local", nil) // rejected
 	send(http.MethodGet, "app.local", http.Header{"X-Break": {"1"}})
+
+	// Entries are written after the response, so wait until all requests are done.
+	proxy.Close()
 }

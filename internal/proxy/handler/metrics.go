@@ -2,18 +2,18 @@ package handler
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
 )
 
 func MetricsHandler(rt *runtime.Runtime) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		logger.Debug("Metrics endpoint accessed", map[string]interface{}{
-			"remote_addr": r.RemoteAddr,
-			"user_agent":  r.UserAgent(),
-		})
+		slog.Debug("Metrics endpoint accessed",
+			"remote_addr", r.RemoteAddr,
+			"user_agent", r.UserAgent(),
+		)
 
 		response := map[string]interface{}{
 			"system":     rt.Metrics.ToSystemMetricsResponse(),
@@ -24,10 +24,10 @@ func MetricsHandler(rt *runtime.Runtime) http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		if err := json.NewEncoder(w).Encode(response); err != nil {
-			logger.Warn("Failed to encode metrics response", map[string]interface{}{
-				"error":       err.Error(),
-				"remote_addr": r.RemoteAddr,
-			})
+			slog.Warn("Failed to encode metrics response",
+				"error", err,
+				"remote_addr", r.RemoteAddr,
+			)
 		}
 	}
 }

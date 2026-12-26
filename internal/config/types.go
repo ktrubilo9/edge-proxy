@@ -64,10 +64,8 @@ type VirtualHost struct {
 }
 
 type LoggingConfig struct {
-	Enabled    bool   `json:"enabled"`
-	Level      string `json:"level"`
-	Async      bool   `json:"async"`
-	BufferSize int64  `json:"buffer_size"` // for async
+	Enabled bool   `json:"enabled"`
+	Level   string `json:"level"`
 }
 
 type HealthCheckConfig struct {

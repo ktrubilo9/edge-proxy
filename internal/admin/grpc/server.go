@@ -4,8 +4,8 @@ import (
 	"errors"
 	"github.com/ktrubilo9/tryout/internal/admin"
 	"github.com/ktrubilo9/tryout/internal/api/adminpb"
-	"github.com/ktrubilo9/tryout/internal/logger"
 	"github.com/ktrubilo9/tryout/internal/proxy/runtime"
+	"log/slog"
 	"net"
 	"os"
 
@@ -24,16 +24,16 @@ func NewAdminGRPCServer(rt *runtime.Runtime) (*grpc.Server, net.Listener, error)
 		return nil, nil, errors.New("ADMIN_GRPC_TOKEN is required")
 	}
 
-	logger.Info("Starting Admin gRPC server", map[string]interface{}{
-		"port": addr,
-	})
+	slog.Info("Starting Admin gRPC server",
+		"port", addr,
+	)
 
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
-		logger.Error("Failed to listen", map[string]interface{}{
-			"error": err.Error(),
-			"port":  addr,
-		})
+		slog.Error("Failed to listen",
+			"error", err,
+			"port", addr,
+		)
 		return nil, nil, err
 	}
 
@@ -46,8 +46,8 @@ func NewAdminGRPCServer(rt *runtime.Runtime) (*grpc.Server, net.Listener, error)
 }
 
 func ServeAdminGRPC(grpcServer *grpc.Server, lis net.Listener) error {
-	logger.Info("Admin gRPC server started", map[string]interface{}{
-		"port": lis.Addr().String(),
-	})
+	slog.Info("Admin gRPC server started",
+		"port", lis.Addr().String(),
+	)
 	return grpcServer.Serve(lis)
 }

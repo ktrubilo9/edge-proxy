@@ -301,8 +301,7 @@ func newHealthCheckTestRuntimeWithEnabled(
 			},
 		},
 		Logging: config.LoggingConfig{
-			Level:      "info",
-			BufferSize: 16,
+			Level: "info",
 		},
 	}
 

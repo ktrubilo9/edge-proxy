@@ -206,8 +206,7 @@ func newRuntimeUpdateTestInstance(t *testing.T) *Runtime {
 			},
 		},
 		Logging: config.LoggingConfig{
-			Level:      "info",
-			BufferSize: 16,
+			Level: "info",
 		},
 	}
 
