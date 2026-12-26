@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -159,6 +160,10 @@ func TestEnableDisabledBackendTriggersImmediateHealthCheckAndKeepsUnhealthyBacke
 	if err := rt.UpdateBackend("backend-1", backendServer.URL, 1, true); err != nil {
 		t.Fatalf("re-enable backend: %v", err)
 	}
+	status, ok = rt.State().BackendStatus("backend-1")
+	if !ok {
+		t.Fatal("backend status was not found after re-enable")
+	}
 
 	waitFor(t, time.Second, func() bool {
 		return checks.Load() > previousChecks
@@ -166,6 +171,44 @@ func TestEnableDisabledBackendTriggersImmediateHealthCheckAndKeepsUnhealthyBacke
 
 	if status.IsActive() {
 		t.Fatal("unhealthy backend remained active after re-enable and immediate health check")
+	}
+}
+
+// A probe that is under way while the backend moves says nothing about the new
+// URL, even if it ends afterwards.
+func TestProbeOfOldURLDoesNotVouchForNewOne(t *testing.T) {
+	probing, answer := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	oldServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		once.Do(func() { close(probing) })
+		<-answer
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer oldServer.Close()
+	newServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer newServer.Close()
+
+	rt := newHealthCheckTestRuntime(t, 1)
+	_ = newHealthCheckerWithCallback(t, rt)
+	if err := rt.UpdateBackend("backend-1", oldServer.URL, 1, true); err != nil {
+		close(answer)
+		t.Fatalf("enable backend: %v", err)
+	}
+	oldStatus, _ := rt.State().BackendStatus("backend-1")
+	<-probing
+
+	err := rt.UpdateBackend("backend-1", newServer.URL, 1, true)
+	newStatus, _ := rt.State().BackendStatus("backend-1")
+	close(answer)
+	if err != nil {
+		t.Fatalf("move backend: %v", err)
+	}
+
+	waitFor(t, 2*time.Second, oldStatus.IsActive)
+	if newStatus.IsActive() {
+		t.Fatal("the new URL counts as healthy because the old one answered")
 	}
 }
 

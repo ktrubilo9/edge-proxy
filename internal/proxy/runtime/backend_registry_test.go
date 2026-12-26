@@ -56,6 +56,42 @@ func TestBackendRegistryReconcilePreservesExistingStatus(t *testing.T) {
 	}
 }
 
+func TestBackendRegistryReconcileReplacesOutdatedStatus(t *testing.T) {
+	enabled := config.BackendConfig{Id: "backend-1", URL: "http://old", Enabled: true}
+	disabled := config.BackendConfig{Id: "backend-1", URL: "http://old"}
+	tests := map[string]struct {
+		before, after config.BackendConfig
+		wantNew       bool
+	}{
+		"moved to another URL": {enabled, config.BackendConfig{Id: "backend-1", URL: "http://new", Enabled: true}, true},
+		"enabled again":        {disabled, enabled, true},
+		"disabled":             {enabled, disabled, false},
+		"other weight":         {enabled, config.BackendConfig{Id: "backend-1", URL: "http://old", Enabled: true, Weight: 5}, false},
+	}
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			registry := NewBackendRegistry()
+			before := registry.Reconcile([]*config.BackendConfig{&tc.before})["backend-1"]
+			before.MarkHealthy()
+
+			after := registry.Reconcile([]*config.BackendConfig{&tc.after})["backend-1"]
+			if replaced := after != before; replaced != tc.wantNew {
+				t.Fatalf("status replaced = %t, want %t", replaced, tc.wantNew)
+			}
+			if after.IsActive() == tc.wantNew {
+				t.Errorf("active = %t after the change", after.IsActive())
+			}
+			// Requests that started before the change still use the old status.
+			if !before.IsActive() {
+				t.Error("the old status was modified")
+			}
+			if current, _ := registry.Get("backend-1"); current != after {
+				t.Error("the registry holds another status than the one it returned")
+			}
+		})
+	}
+}
+
 func TestBackendRegistryReconcileRemovesMissingBackends(t *testing.T) {
 	registry := NewBackendRegistry()
 	registry.Reconcile([]*config.BackendConfig{

@@ -15,11 +15,11 @@ type fakeHealthRuntime struct {
 	status  *runtime.BackendStatus
 }
 
-func (f *fakeHealthRuntime) GetBackend(id string) *config.BackendConfig {
+func (f *fakeHealthRuntime) GetBackendWithStatus(id string) (*config.BackendConfig, *runtime.BackendStatus) {
 	if f.backend != nil && f.backend.Id == id {
-		return f.backend
+		return f.backend, f.status
 	}
-	return nil
+	return nil, nil
 }
 
 func (f *fakeHealthRuntime) GetBackends() []*config.BackendConfig {

@@ -465,18 +465,10 @@ func (rt *Runtime) UpdateBackend(id string, url string, weight int32, enabled bo
 		!previous.Enabled ||
 		previous.URL != backend.URL)
 
-	if shouldRecheck {
-		if status, ok := rt.State().BackendStatus(id); ok {
-			if rt.GetHealthConfig().Enabled {
-				status.Reset()
-			} else {
-				status.MarkHealthy()
-			}
-		}
-
-		if rt.GetHealthConfig().Enabled {
-			rt.triggerBackendHealthCheck(*backend)
-		}
+	// The published state already has a new status for the backend, see
+	// BackendRegistry.Reconcile.
+	if shouldRecheck && rt.GetHealthConfig().Enabled {
+		rt.triggerBackendHealthCheck(*backend)
 	}
 
 	return nil
@@ -626,8 +618,17 @@ func (rt *Runtime) GetVirtualHost(host string) *view.VirtualHostResponse {
 	}
 }
 
-func (rt *Runtime) GetBackend(id string) *config.BackendConfig {
-	return rt.Config.GetBackend(id)
+// GetBackendWithStatus returns a backend and its health from the same state, so
+// that a result for one URL is never recorded for another. Both are nil if the
+// backend does not exist.
+func (rt *Runtime) GetBackendWithStatus(id string) (*config.BackendConfig, *BackendStatus) {
+	state := rt.State()
+	backend := state.Snapshot.BackendsById[id]
+	status, ok := state.BackendStatus(id)
+	if backend == nil || !ok {
+		return nil, nil
+	}
+	return backend, status
 }
 
 func (rt *Runtime) GetBackends() []*config.BackendConfig {

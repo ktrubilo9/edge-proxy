@@ -6,14 +6,22 @@ import (
 	"github.com/ktrubilo9/tryout/internal/config"
 )
 
+// BackendRegistry keeps the health of the backends across configuration updates.
 type BackendRegistry struct {
-	mu       sync.RWMutex
-	statuses map[string]*BackendStatus
+	mu      sync.RWMutex
+	entries map[string]registeredBackend
+}
+
+// registeredBackend is a status together with what it was measured for.
+type registeredBackend struct {
+	status  *BackendStatus
+	url     string
+	enabled bool
 }
 
 func NewBackendRegistry() *BackendRegistry {
 	return &BackendRegistry{
-		statuses: make(map[string]*BackendStatus),
+		entries: make(map[string]registeredBackend),
 	}
 }
 
@@ -25,10 +33,14 @@ func (br *BackendRegistry) Get(id string) (*BackendStatus, bool) {
 	br.mu.RLock()
 	defer br.mu.RUnlock()
 
-	status, ok := br.statuses[id]
-	return status, ok
+	entry, ok := br.entries[id]
+	return entry.status, ok
 }
 
+// Reconcile returns the statuses for the next runtime state. A backend that moved
+// to another URL or was enabled again gets a new status, as the old one says
+// nothing about it. The old status is left alone: states published earlier, and
+// requests and probes that still use them, share it.
 func (br *BackendRegistry) Reconcile(backends []*config.BackendConfig) map[string]*BackendStatus {
 	if br == nil {
 		return nil
@@ -37,20 +49,23 @@ func (br *BackendRegistry) Reconcile(backends []*config.BackendConfig) map[strin
 	br.mu.Lock()
 	defer br.mu.Unlock()
 
-	next := make(map[string]*BackendStatus, len(backends))
+	next := make(map[string]registeredBackend, len(backends))
+	statuses := make(map[string]*BackendStatus, len(backends))
 	for _, backend := range backends {
 		if backend == nil {
 			continue
 		}
 
-		if status, ok := br.statuses[backend.Id]; ok {
-			next[backend.Id] = status
-			continue
+		entry, ok := br.entries[backend.Id]
+		if !ok || entry.url != backend.URL || (backend.Enabled && !entry.enabled) {
+			entry.status = &BackendStatus{}
 		}
+		entry.url, entry.enabled = backend.URL, backend.Enabled
 
-		next[backend.Id] = &BackendStatus{}
+		next[backend.Id] = entry
+		statuses[backend.Id] = entry.status
 	}
 
-	br.statuses = next
-	return next
+	br.entries = next
+	return statuses
 }

@@ -159,13 +159,8 @@ func (hm *HealthManager) processJob(
 	cfg config.HealthCheckConfig,
 	prober *HTTPProber,
 ) {
-	backend := hm.runtime.GetBackend(job.BackendID)
+	backend, status := hm.runtime.GetBackendWithStatus(job.BackendID)
 	if backend == nil || !backend.Enabled {
-		return
-	}
-
-	status, ok := hm.runtime.GetBackendStatus(job.BackendID)
-	if !ok {
 		return
 	}
 
