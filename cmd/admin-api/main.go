@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -29,11 +29,14 @@ func main() {
 		return
 	}
 
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	if err := run(ctx); err != nil {
-		log.Fatal("Admin API error: ", err)
+		slog.Error("Admin API failed", "error", err)
+		os.Exit(1)
 	}
 }
 
@@ -74,7 +77,7 @@ func run(ctx context.Context) error {
 	}
 	defer func() {
 		if closeErr := conn.Close(); closeErr != nil {
-			log.Printf("Failed to close proxy admin connection: %v", closeErr)
+			slog.Warn("Failed to close proxy admin connection", "error", closeErr)
 		}
 	}()
 
@@ -134,7 +137,7 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	log.Printf("Admin API listening on %s", srv.Addr)
+	slog.Info("Admin API started", "address", srv.Addr)
 	return serve(ctx, srv, listener, shutdownTimeout)
 }
 
@@ -152,7 +155,7 @@ func serve(ctx context.Context, srv *http.Server, listener net.Listener, timeout
 	case <-ctx.Done():
 	}
 
-	log.Println("Shutting down Admin API...")
+	slog.Info("Shutting down Admin API")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
