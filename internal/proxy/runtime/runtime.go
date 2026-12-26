@@ -465,18 +465,10 @@ func (rt *Runtime) UpdateBackend(id string, url string, weight int32, enabled bo
 		!previous.Enabled ||
 		previous.URL != backend.URL)
 
-	if shouldRecheck {
-		if status, ok := rt.State().BackendStatus(id); ok {
-			if rt.GetHealthConfig().Enabled {
-				status.Reset()
-			} else {
-				status.MarkHealthy()
-			}
-		}
-
-		if rt.GetHealthConfig().Enabled {
-			rt.triggerBackendHealthCheck(*backend)
-		}
+	// The published state already has a new status for the backend, see
+	// BackendRegistry.Reconcile.
+	if shouldRecheck && rt.GetHealthConfig().Enabled {
+		rt.triggerBackendHealthCheck(*backend)
 	}
 
 	return nil

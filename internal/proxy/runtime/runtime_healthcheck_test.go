@@ -159,6 +159,10 @@ func TestEnableDisabledBackendTriggersImmediateHealthCheckAndKeepsUnhealthyBacke
 	if err := rt.UpdateBackend("backend-1", backendServer.URL, 1, true); err != nil {
 		t.Fatalf("re-enable backend: %v", err)
 	}
+	status, ok = rt.State().BackendStatus("backend-1")
+	if !ok {
+		t.Fatal("backend status was not found after re-enable")
+	}
 
 	waitFor(t, time.Second, func() bool {
 		return checks.Load() > previousChecks
