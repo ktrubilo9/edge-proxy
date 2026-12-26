@@ -146,5 +146,24 @@ http://reverse-proxy:9091/metrics/prometheus
 byte sent to the client. `reverse_proxy_backend_latency_ewma` is in milliseconds
 and ends when the response headers of the backend arrive.
 
+Three metrics compare the two sides of a trial, `current` and `trial`:
+
+| Metric | Labels | Meaning |
+| --- | --- | --- |
+| `reverse_proxy_trial_running` | none | 1 while a trial is running, otherwise 0 |
+| `reverse_proxy_trial_requests_total` | `side` | Requests, without those given up by the client |
+| `reverse_proxy_trial_errors_total` | `side`, `kind` | Failed requests. `kind` is `server_error`, `timed_out`, `failed`, `broken_off` or `no_backend` |
+
+The counters start at zero with every trial and keep their last values when it
+ends. Without a trial since the start of the proxy, only
+`reverse_proxy_trial_running` exists. This query gives the error rate of both
+sides since the start of the running trial:
+
+```promql
+sum by (side) (reverse_proxy_trial_errors_total)
+  / sum by (side) (reverse_proxy_trial_requests_total)
+  and on () (reverse_proxy_trial_running == 1)
+```
+
 The public proxy port exposes only a minimal `/health` response. Detailed
 operational endpoints are kept on the internal `OPS_ADDR`.
