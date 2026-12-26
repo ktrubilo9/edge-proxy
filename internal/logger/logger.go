@@ -240,7 +240,10 @@ func (l *AsyncLogger) writeEntry(entry LogEntry) {
 	}
 }
 
-func LogRequest(start time.Time, clientIP, method, path string, status int, backend string, duration time.Duration, errStr string, fields map[string]interface{}) {
+// LogRequest logs a finished request. It takes no path on purpose: paths can
+// contain secrets, such as password reset tokens. Name the configured route in
+// fields instead.
+func LogRequest(start time.Time, clientIP, method string, status int, backend string, duration time.Duration, errStr string, fields map[string]interface{}) {
 	if instance == nil {
 		return
 	}
@@ -255,7 +258,6 @@ func LogRequest(start time.Time, clientIP, method, path string, status int, back
 
 	fields["client_ip"] = clientIP
 	fields["method"] = method
-	fields["path"] = path
 	fields["status"] = status
 	fields["backend"] = backend
 	fields["duration"] = fmt.Sprintf("%.2fms", float64(duration.Microseconds())/1000)

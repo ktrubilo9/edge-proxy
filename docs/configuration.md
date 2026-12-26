@@ -37,7 +37,7 @@ replaced by its default without notice.
 | `path_routes` | Optional path-specific backend selection |
 | `health_check` | Active and passive checks, scheduling, thresholds, concurrency, recovery backoff, and transport limits |
 | `timeouts` | Outbound HTTP transport timeouts. `response_timeout_ms` limits each wait for the backend (for headers, then for each part of the body), not the whole response |
-| `logging` | Log level and asynchronous logging settings |
+| `logging` | Log level and asynchronous logging settings. Requests are logged with the matching `path_routes` entry, never with their real path or query, as those can contain secrets |
 | `security.policies` | Reusable security policies referenced by `security_policy_id` |
 
 The file uses concrete, non-secret values. In Docker Compose, backend URLs can use

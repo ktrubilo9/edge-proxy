@@ -111,7 +111,7 @@ The change crosses several layers: `admin.proto` → generated code → `interna
 ## Project rules
 
 - JSON config holds concrete, non-secret values; environment variables are not expanded in it. Secrets and process-level settings come from the environment.
-- Never log secrets, tokens, request bodies or full authentication claims.
+- Never log secrets, tokens, request bodies, full authentication claims, or the path and query of a proxied request (log the configured route instead).
 - Update documentation when configuration or APIs change. Files in `configs/examples/` are validated by tests.
 - Performance claims in a PR need a benchmark methodology.
 - Commits follow Conventional Commits with a scope, e.g. `fix(proxy): ...`.
