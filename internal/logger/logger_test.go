@@ -31,12 +31,14 @@ func TestSetup(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			var output bytes.Buffer
-			if err := Setup(tc.cfg, &output); err != nil {
+			stop, err := Setup(tc.cfg, &output)
+			if err != nil {
 				t.Fatal(err)
 			}
 			slog.Debug("test")
 			slog.Info("test")
 			slog.Error("test")
+			stop()
 
 			var levels []string
 			for line := range strings.Lines(output.String()) {
@@ -53,7 +55,7 @@ func TestSetup(t *testing.T) {
 		})
 	}
 
-	if err := Setup(config.LoggingConfig{Level: "loud"}, &bytes.Buffer{}); err == nil {
+	if _, err := Setup(config.LoggingConfig{Level: "loud"}, &bytes.Buffer{}); err == nil {
 		t.Error("an unknown level was accepted")
 	}
 }
@@ -64,11 +66,13 @@ func TestValuesCannotAddFields(t *testing.T) {
 	previous := slog.Default()
 	t.Cleanup(func() { slog.SetDefault(previous) })
 	var output bytes.Buffer
-	if err := Setup(config.LoggingConfig{Enabled: true, Level: "info"}, &output); err != nil {
+	stop, err := Setup(config.LoggingConfig{Enabled: true, Level: "info"}, &output)
+	if err != nil {
 		t.Fatal(err)
 	}
 
 	slog.Info("test", "request_id", "x status=200")
+	stop()
 	if want := `request_id="x status=200"`; !strings.Contains(output.String(), want) {
 		t.Errorf("output %q does not contain %q", output.String(), want)
 	}

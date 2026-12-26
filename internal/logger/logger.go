@@ -11,16 +11,20 @@ import (
 	"github.com/ktrubilo9/tryout/internal/config"
 )
 
-// Setup makes slog write to w as configured.
-func Setup(cfg config.LoggingConfig, w io.Writer) error {
+// Setup makes slog write to w as configured. Entries reach w after a short delay;
+// stop writes the remaining ones and must be called before the process exits.
+func Setup(cfg config.LoggingConfig, w io.Writer) (stop func(), err error) {
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(cfg.Level)); err != nil {
-		return fmt.Errorf("logging level: %w", err)
+		return nil, fmt.Errorf("logging level: %w", err)
 	}
 
 	handler := slog.DiscardHandler
+	stop = func() {}
 	if cfg.Enabled {
-		handler = slog.NewTextHandler(w, &slog.HandlerOptions{Level: level})
+		out := newBuffer(w)
+		handler = slog.NewTextHandler(out, &slog.HandlerOptions{Level: level})
+		stop = out.close
 	}
 	slog.SetDefault(slog.New(handler))
 
@@ -28,5 +32,5 @@ func Setup(cfg config.LoggingConfig, w io.Writer) error {
 	// process are printed with it and must be seen whatever is configured.
 	log.SetOutput(os.Stderr)
 	log.SetFlags(log.LstdFlags)
-	return nil
+	return stop, nil
 }

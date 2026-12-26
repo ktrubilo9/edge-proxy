@@ -38,6 +38,7 @@ type Proxy struct {
 	adminGRPCServer     *grpcpkg.Server
 	adminListener       net.Listener
 	opsListener         net.Listener
+	stopLogging         func()
 	stopOnce            sync.Once
 }
 
@@ -58,13 +59,15 @@ func NewProxy(configPath string) *Proxy {
 		log.Fatal("Failed to load config: ", err)
 	}
 
-	if err := logger.Setup(rt.Config.Snapshot().Raw.Logging, os.Stdout); err != nil {
+	stopLogging, err := logger.Setup(rt.Config.Snapshot().Raw.Logging, os.Stdout)
+	if err != nil {
 		log.Fatal("Failed to set up logging: ", err)
 	}
 
 	proxy := &Proxy{
-		Runtime:    rt,
-		ConfigPath: configPath,
+		Runtime:     rt,
+		ConfigPath:  configPath,
+		stopLogging: stopLogging,
 	}
 
 	proxy.HealthManager = health.NewHealthManager(proxy.Runtime, proxy.Runtime.Metrics)
@@ -193,6 +196,9 @@ func (p *Proxy) Stop(ctx context.Context) error {
 			if err := p.opsSrv.Shutdown(ctx); shutdownErr == nil {
 				shutdownErr = err
 			}
+		}
+		if p.stopLogging != nil {
+			p.stopLogging()
 		}
 	})
 

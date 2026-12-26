@@ -76,7 +76,8 @@ func runCheckConfig(args []string, out, errOut io.Writer) int {
 }
 
 // run serves until ctx is canceled. Start returns as soon as a shutdown begins,
-// so run also waits for Stop: exiting earlier would cut off requests in progress.
+// so run also waits for Stop: exiting earlier would cut off requests in progress
+// and lose queued log entries.
 func run(ctx context.Context, srv server) error {
 	stopped := make(chan struct{})
 	go func() {
