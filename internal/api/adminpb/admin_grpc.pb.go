@@ -42,6 +42,7 @@ const (
 	ProxyAdmin_StopTrial_FullMethodName                    = "/admin.ProxyAdmin/StopTrial"
 	ProxyAdmin_GetPolicies_FullMethodName                  = "/admin.ProxyAdmin/GetPolicies"
 	ProxyAdmin_UpsertPolicy_FullMethodName                 = "/admin.ProxyAdmin/UpsertPolicy"
+	ProxyAdmin_RemovePolicy_FullMethodName                 = "/admin.ProxyAdmin/RemovePolicy"
 	ProxyAdmin_GetMetrics_FullMethodName                   = "/admin.ProxyAdmin/GetMetrics"
 )
 
@@ -78,6 +79,7 @@ type ProxyAdminClient interface {
 	// security
 	GetPolicies(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*GetPoliciesResponse, error)
 	UpsertPolicy(ctx context.Context, in *UpsertPolicyRequest, opts ...grpc.CallOption) (*BasicResponse, error)
+	RemovePolicy(ctx context.Context, in *RemovePolicyRequest, opts ...grpc.CallOption) (*BasicResponse, error)
 	// metrics
 	GetMetrics(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*MetricsResponse, error)
 }
@@ -320,6 +322,16 @@ func (c *proxyAdminClient) UpsertPolicy(ctx context.Context, in *UpsertPolicyReq
 	return out, nil
 }
 
+func (c *proxyAdminClient) RemovePolicy(ctx context.Context, in *RemovePolicyRequest, opts ...grpc.CallOption) (*BasicResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BasicResponse)
+	err := c.cc.Invoke(ctx, ProxyAdmin_RemovePolicy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *proxyAdminClient) GetMetrics(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*MetricsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(MetricsResponse)
@@ -363,6 +375,7 @@ type ProxyAdminServer interface {
 	// security
 	GetPolicies(context.Context, *Empty) (*GetPoliciesResponse, error)
 	UpsertPolicy(context.Context, *UpsertPolicyRequest) (*BasicResponse, error)
+	RemovePolicy(context.Context, *RemovePolicyRequest) (*BasicResponse, error)
 	// metrics
 	GetMetrics(context.Context, *Empty) (*MetricsResponse, error)
 	mustEmbedUnimplementedProxyAdminServer()
@@ -443,6 +456,9 @@ func (UnimplementedProxyAdminServer) GetPolicies(context.Context, *Empty) (*GetP
 }
 func (UnimplementedProxyAdminServer) UpsertPolicy(context.Context, *UpsertPolicyRequest) (*BasicResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpsertPolicy not implemented")
+}
+func (UnimplementedProxyAdminServer) RemovePolicy(context.Context, *RemovePolicyRequest) (*BasicResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RemovePolicy not implemented")
 }
 func (UnimplementedProxyAdminServer) GetMetrics(context.Context, *Empty) (*MetricsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetMetrics not implemented")
@@ -882,6 +898,24 @@ func _ProxyAdmin_UpsertPolicy_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProxyAdmin_RemovePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemovePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProxyAdminServer).RemovePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProxyAdmin_RemovePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProxyAdminServer).RemovePolicy(ctx, req.(*RemovePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ProxyAdmin_GetMetrics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Empty)
 	if err := dec(in); err != nil {
@@ -998,6 +1032,10 @@ var ProxyAdmin_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpsertPolicy",
 			Handler:    _ProxyAdmin_UpsertPolicy_Handler,
+		},
+		{
+			MethodName: "RemovePolicy",
+			Handler:    _ProxyAdmin_RemovePolicy_Handler,
 		},
 		{
 			MethodName: "GetMetrics",

@@ -34,7 +34,7 @@ required.
 - `internal/admin/handler` defines HTTP request and response behavior.
 - `internal/api/admin.proto` defines the snake_case JSON wire schemas.
 
-The repository test compares the 19 registered method/path pairs with the
+The repository test compares the registered method/path pairs with the
 OpenAPI document so route changes cannot silently leave the contract behind.
 
 ## Operations
@@ -44,7 +44,7 @@ OpenAPI document so route changes cannot silently leave the contract behind.
 | Backends | `GET, POST /api/backend`; `GET, PUT, DELETE /api/backend/{id}` |
 | Virtual hosts | `GET, POST /api/vhost`; `GET, PUT, DELETE /api/vhost/{domain}` |
 | Host security | `GET, PUT /api/vhost/{domain}/security` |
-| Policies | `GET /api/security/policies`; `PUT /api/security/policies/{id}` |
+| Policies | `GET /api/security/policies`; `PUT, DELETE /api/security/policies/{id}` |
 | Server config | `GET, PUT /api/config/server` |
 | Load balancer | `GET, PUT /api/config/lb` |
 | Routing decisions | `GET /api/decisions` |

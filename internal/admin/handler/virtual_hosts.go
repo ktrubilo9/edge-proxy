@@ -234,3 +234,28 @@ func HandlePolicyUpsert(proxyClient adminpb.ProxyAdminClient) http.HandlerFunc {
 		respondJSON(w, resp)
 	}
 }
+
+func HandlePolicyDelete(proxyClient adminpb.ProxyAdminClient) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if id == "" {
+			http.Error(w, "Missing policy id in path", http.StatusBadRequest)
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		logRequest(r)
+
+		resp, err := proxyClient.RemovePolicy(ctx, &adminpb.RemovePolicyRequest{Id: id})
+		if err != nil {
+			respondAdminRPCError(w, "Failed to remove policy", err)
+			return
+		}
+		if !resp.Success {
+			http.Error(w, "Failed to remove policy: "+resp.Error, clientErrorStatus(resp.Error))
+			return
+		}
+		respondJSON(w, resp)
+	}
+}

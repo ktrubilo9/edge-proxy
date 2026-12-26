@@ -75,3 +75,35 @@ func TestSettingsHTTPFailures(t *testing.T) {
 	})
 	runAdminHTTPCases(t, cases)
 }
+
+func TestPolicyDeleteHTTP(t *testing.T) {
+	request := func(name string, reply *adminpb.BasicResponse, err error, wantStatus int) adminHTTPCase {
+		tc := adminHTTPCase{
+			name: name, handler: handler.HandlePolicyDelete,
+			method: http.MethodDelete, path: "/api/security/policies/strict", pathParam: "id", pathValue: "strict",
+			rpc: "RemovePolicy", rpcRequest: &adminpb.RemovePolicyRequest{Id: "strict"},
+			rpcResponse: reply, rpcError: err, wantStatus: wantStatus,
+		}
+		if err == nil && !reply.Success {
+			tc.wantText = "Failed to remove policy: " + reply.Error
+		}
+		return tc
+	}
+	removed := request("removed", &adminpb.BasicResponse{Success: true, Message: "removed"}, nil, http.StatusOK)
+	removed.wantJSON = `{"success":true,"message":"removed"}`
+	notSaved := request("not saved", nil, status.Error(codes.Internal, "could not persist configuration"), http.StatusInternalServerError)
+	notSaved.wantText = "Failed to remove policy: could not persist configuration"
+
+	runAdminHTTPCases(t, []adminHTTPCase{
+		removed,
+		notSaved,
+		request("unknown", &adminpb.BasicResponse{Error: "security policy does not exist in config: strict"}, nil, http.StatusNotFound),
+		request("in use", &adminpb.BasicResponse{Error: "security policy is in use: strict is assigned to virtual host app.local"}, nil, http.StatusConflict),
+		request("default", &adminpb.BasicResponse{Error: "the default security policy cannot be removed"}, nil, http.StatusBadRequest),
+		{
+			name: "missing id never calls RPC", handler: handler.HandlePolicyDelete,
+			method: http.MethodDelete, path: "/api/security/policies",
+			wantStatus: http.StatusBadRequest, wantText: "Missing policy id in path",
+		},
+	})
+}

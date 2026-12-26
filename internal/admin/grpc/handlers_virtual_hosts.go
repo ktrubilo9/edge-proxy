@@ -72,6 +72,13 @@ func (s *AdminGRPCServer) GetPolicies(ctx context.Context, _ *adminpb.Empty) (*a
 	return PoliciesToPB(s.Runtime.GetPolicies()), nil
 }
 
+func (s *AdminGRPCServer) RemovePolicy(ctx context.Context, req *adminpb.RemovePolicyRequest) (*adminpb.BasicResponse, error) {
+	if err := s.Runtime.RemovePolicy(req.Id); err != nil {
+		return resourceMutationFailure(err)
+	}
+	return success("security policy removed"), nil
+}
+
 func (s *AdminGRPCServer) UpsertPolicy(ctx context.Context, req *adminpb.UpsertPolicyRequest) (*adminpb.BasicResponse, error) {
 	if req == nil || req.Policy == nil {
 		return fail("policy is required"), nil

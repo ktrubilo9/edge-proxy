@@ -45,7 +45,8 @@ func TestAdminRPCFailures(t *testing.T) {
 	configPath := filepath.Join(t.TempDir(), "config.json")
 	const config = `{
 		"backends": [{"id": "backend-1", "url": "http://backend-a:8080", "weight": 1, "enabled": true}],
-		"virtual_hosts": [{"domain": "saved.example.local", "backend_ids": ["backend-1"]}]
+		"virtual_hosts": [{"domain": "saved.example.local", "backend_ids": ["backend-1"]}],
+		"security": {"policies": [{"id": "unused"}]}
 	}`
 	if err := os.WriteFile(configPath, []byte(config), 0600); err != nil {
 		t.Fatal(err)
@@ -99,6 +100,9 @@ func TestAdminRPCFailures(t *testing.T) {
 		},
 		"UpsertPolicy": func() (*adminpb.BasicResponse, error) {
 			return server.UpsertPolicy(ctx, &adminpb.UpsertPolicyRequest{Policy: &adminpb.SecurityPolicy{Id: "strict"}})
+		},
+		"RemovePolicy": func() (*adminpb.BasicResponse, error) {
+			return server.RemovePolicy(ctx, &adminpb.RemovePolicyRequest{Id: "unused"})
 		},
 	} {
 		t.Run(name+" persistence failure", func(t *testing.T) {

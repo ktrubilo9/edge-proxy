@@ -110,6 +110,10 @@ immediate requests and then one per second.
 Policy changes apply to the next request and start clients with a full burst.
 Changes to other parts of the configuration do not reset their limits.
 
+`DELETE /api/security/policies/{id}` removes a policy that no virtual host uses.
+Assign another policy to its virtual hosts first. The `default` policy always
+exists and cannot be removed.
+
 A blocked request gets `429 Too Many Requests` with a `Retry-After` header. It
 gives the whole number of seconds, at least 1, until the next request will be
 allowed, rounded up so that a client which waits that long is allowed.

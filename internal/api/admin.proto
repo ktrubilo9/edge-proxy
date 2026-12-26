@@ -39,6 +39,7 @@ service ProxyAdmin {
     // security
     rpc GetPolicies(Empty) returns (GetPoliciesResponse);
     rpc UpsertPolicy(UpsertPolicyRequest) returns (BasicResponse);
+    rpc RemovePolicy(RemovePolicyRequest) returns (BasicResponse);
 
     // metrics
     rpc GetMetrics(Empty) returns (MetricsResponse);
@@ -273,6 +274,10 @@ message SetVirtualHostSecurityPolicyRequest {
 
 message UpsertPolicyRequest {
     SecurityPolicy policy = 1;
+}
+
+message RemovePolicyRequest {
+    string id = 1;
 }
 
 message GetPoliciesResponse {
