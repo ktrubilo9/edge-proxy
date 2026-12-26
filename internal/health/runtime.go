@@ -6,7 +6,7 @@ import (
 )
 
 type HealthRuntime interface {
-	GetBackend(id string) *config.BackendConfig
+	GetBackendWithStatus(id string) (*config.BackendConfig, *runtime.BackendStatus)
 	GetBackends() []*config.BackendConfig
 	GetHealthConfig() config.HealthCheckConfig
 	GetBackendStatus(id string) (*runtime.BackendStatus, bool)
