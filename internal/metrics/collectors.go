@@ -9,10 +9,12 @@ import (
 	"time"
 )
 
+// ProxyResourceMetrics are written by the collector while others read them, so
+// every field needs atomic access. The percentages hold the bits of a float64.
 type ProxyResourceMetrics struct {
-	GoroutineCount uint64
-	MemoryPercent  float32
-	CPUPercent     float32
+	GoroutineCount    uint64
+	MemoryPercentBits uint64
+	CPUPercentBits    uint64
 }
 
 type ProxyResourceCollector struct {
@@ -50,8 +52,8 @@ func (prc *ProxyResourceCollector) Stop() {
 
 func (prc *ProxyResourceCollector) collect() {
 	atomic.StoreUint64(&prc.metrics.Proxy.GoroutineCount, uint64(runtime.NumGoroutine()))
-	prc.metrics.Proxy.CPUPercent = cpuPercent()
-	prc.metrics.Proxy.MemoryPercent = MemoryPercent()
+	StoreFloat64Bits(&prc.metrics.Proxy.CPUPercentBits, float64(cpuPercent()))
+	StoreFloat64Bits(&prc.metrics.Proxy.MemoryPercentBits, float64(MemoryPercent()))
 }
 
 type BackendResourceCollector struct {

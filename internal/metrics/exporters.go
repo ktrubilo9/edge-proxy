@@ -11,8 +11,8 @@ func (m *Metrics) ToSystemMetricsResponse() view.SystemMetricsResponse {
 	return view.SystemMetricsResponse{
 		Timestamp:     time.Now(),
 		Goroutines:    atomic.LoadUint64(&m.Proxy.GoroutineCount),
-		MemoryPercent: m.Proxy.MemoryPercent,
-		CpuPercent:    m.Proxy.CPUPercent,
+		MemoryPercent: float32(loadFloat64Bits(&m.Proxy.MemoryPercentBits)),
+		CpuPercent:    float32(loadFloat64Bits(&m.Proxy.CPUPercentBits)),
 	}
 }
 
